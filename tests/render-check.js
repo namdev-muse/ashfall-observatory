@@ -1,4 +1,4 @@
-// The Ashfall Observatory v0.3.0 — headless render check.
+// The Ashfall Observatory v0.4.0 — headless render check.
 import path from 'node:path';
 import { launchGame, makeChecker, GAME_DIR } from './browser-harness.js';
 
@@ -11,7 +11,7 @@ const state = () => page.evaluate(() => window.__ashfall.state());
 try {
   await game.goto('?unlock=1');
   let s = await state();
-  check('hook reports version 0.3.0', s.version === '0.3.0', s.version);
+  check('hook reports version 0.4.0', s.version === '0.4.0', s.version);
   check('menu first', s.screen === 'menu', s.screen);
   check('menu title visible', await page.locator('.title').isVisible());
   check('twelve field cards', await page.locator('.field-card').count() === 12);
@@ -127,6 +127,51 @@ try {
     await page.evaluate(() => window.__ashfall.start(12));
     await page.waitForTimeout(400);
   }
+
+
+  // M4: depth rules live — drift VII, pulse IX, burial VIII/XII
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await game.goto('?level=7&unlock=1');
+  await page.waitForTimeout(500);
+  const chip7 = await page.locator('#rule-chips .chip.active').first().textContent();
+  check('field 7 drift chip lit', /Ash drift: east/.test(chip7), chip7);
+  const sol7 = await page.evaluate(() => window.__ashfall.solution());
+  for (const st of sol7.stakes) {
+    await page.evaluate(([x, y]) => window.__ashfall.plant(x, y), [st.x, st.y]);
+    await page.waitForTimeout(450);
+  }
+  s = await state();
+  check('field 7 drift rings leave one candidate', s.candidates === 1, s.candidates);
+  await game.shot(path.join(SHOTS, 'field7-rings-1280x720.png'));
+
+  await game.goto('?level=9&unlock=1');
+  await page.waitForTimeout(500);
+  const sol9 = await page.evaluate(() => window.__ashfall.solution());
+  for (const st of sol9.stakes) {
+    await page.evaluate(([x, y]) => window.__ashfall.plant(x, y), [st.x, st.y]);
+    await page.waitForTimeout(450);
+  }
+  s = await state();
+  check('field 9 pulse readings are bands',
+    s.stakes.every((st) => Array.isArray(st.reading.band)), JSON.stringify(s.stakes));
+  check('field 9 paired rings leave one candidate', s.candidates === 1, s.candidates);
+  await game.shot(path.join(SHOTS, 'field9-rings-1280x720.png'));
+
+  await game.goto('?level=12&unlock=1');
+  await page.waitForTimeout(500);
+  s = await state();
+  check('field 12 carries all three rules',
+    !!(s.rules.ashDrift && s.rules.burial && s.rules.pulse), JSON.stringify(s.rules));
+  for (const [x, y] of [[2, 0], [7, 0], [3, 0], [5, 0]]) {
+    await page.evaluate(([px, py]) => window.__ashfall.plant(px, py), [x, y]);
+    await page.waitForTimeout(450);
+  }
+  s = await state();
+  check('field 12 fourth stake buries the oldest',
+    s.liveStakes === 3 && s.stakes[0].buried === true, JSON.stringify(s.stakes));
+  const readout12 = await page.locator('#readout').textContent();
+  check('burial named in journal readout', /oldest ring is buried/.test(readout12), readout12);
+  await game.shot(path.join(SHOTS, 'field12-burial-1280x720.png'));
 
   check('no console errors', game.errors.length === 0, game.errors.join(' | '));
 } finally {

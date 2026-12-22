@@ -1,4 +1,4 @@
-// The Ashfall Observatory v0.3.0 — sim smoke tests.
+// The Ashfall Observatory v0.4.0 — sim smoke tests.
 import * as P from '../physics.js';
 
 let passed = 0, failed = 0;
@@ -7,7 +7,7 @@ function check(name, cond, extra) {
   else { failed++; console.error('  FAIL ' + name + (extra !== undefined ? ' — ' + extra : '')); }
 }
 
-check('version is 0.3.0', P.VERSION === '0.3.0', P.VERSION);
+check('version is 0.4.0', P.VERSION === '0.4.0', P.VERSION);
 check('twelve fields', P.LEVELS.length === 12);
 for (const level of P.LEVELS) {
   check(`field ${level.n} vent in field`, P.inField(level, ...level.vent));
@@ -85,21 +85,40 @@ for (const level of P.LEVELS) {
   const d = P.drill(g, ...g.level.vent);
   check('par+1 stakes rank A', d.rank === 'A', d.rank);
 }
-// sealed rules: defined + ablation differs from plain readings
+// depth rules unsealed (M4): drift bends, pulse pairs, burial caps
 {
-  const level = P.levelByN(3);
-  const plain = P.readingAt(level, 0, 0);
-  const drift = P.readingAt(level, 0, 0, { ashDrift: [1, 0] });
-  check('ash drift bends reading', drift.exact !== plain.exact, `${plain.exact} vs ${drift.exact}`);
-  const pulse = P.readingAt(level, 0, 0, { pulse: true });
-  check('pulse widens to band', Array.isArray(pulse.band) && pulse.band[0] < plain.exact && pulse.band[1] > plain.exact);
-  const g = P.createGame(3);
-  P.plantStake(g, 0, 0, { burial: 2 });
-  P.plantStake(g, 1, 0, { burial: 2 });
-  P.plantStake(g, 5, 0, { burial: 2 });
-  check('burial swallows oldest stake', g.stakes[0].buried === true && g.stakes[2].buried === false);
-  check('rules named', P.RULES.ashDrift && P.RULES.burial && P.RULES.pulse);
+  const level = P.levelByN(7);
+  const drift = P.readingAt(level, 0, 0);
+  check('ash drift bends reading east',
+    drift.exact === P.dist(0, 0, level.vent[0] + 1, level.vent[1]), drift.exact);
+  const pulseLevel = P.levelByN(9);
+  const pulse = P.readingAt(pulseLevel, 0, 1);
+  const trueD = P.dist(0, 1, ...pulseLevel.vent);
+  check('pulse widens to a pair of rings',
+    Array.isArray(pulse.band) && pulse.band[1] - pulse.band[0] === 1 &&
+    trueD >= pulse.band[0] && trueD <= pulse.band[1],
+    JSON.stringify(pulse) + ' true ' + trueD);
+  check('pulse band ends are odd/even (neither secretly exact)',
+    pulse.band[0] % 2 === 1 && pulse.band[1] % 2 === 0, JSON.stringify(pulse.band));
+  const g = P.createGame(8);
+  P.plantStake(g, 1, 0); P.plantStake(g, 7, 0); P.plantStake(g, 6, 0);
+  const fourth = P.plantStake(g, 5, 1);
+  check('burial swallows oldest stake at the fourth',
+    fourth.buried && fourth.buried.x === 1 && g.stakes[0].buried === true &&
+    P.liveStakes(g).length === 3);
+  const replant = P.plantStake(g, 1, 0);
+  check('buried plot refused by name', !replant.ok && /buried stake sleeps/.test(replant.message), replant.message);
+  check('rules named with teaching fields',
+    P.RULES.ashDrift.from === 7 && P.RULES.burial.from === 8 && P.RULES.pulse.from === 9);
+  // satchel counts every stake planted, buried or not
+  const g2 = P.createGame(8);
+  let planted = 0;
+  for (let y = 0; y < g2.level.h && planted < 99; y++)
+    for (let x = 0; x < g2.level.w; x++)
+      if (P.plantStake(g2, x, y).ok) planted++;
+  check('burial never refills the satchel', planted === g2.level.budget, planted);
 }
+
 // candidates shrink as stakes land (never shown, solver truth)
 {
   const g = P.createGame(3);
@@ -138,6 +157,81 @@ for (const level of P.LEVELS.slice(3, 6)) {
   check('twelve distinct ground relights', skies.size === 12, skies.size);
   const grounds = new Set(P.LEVELS.map((l) => l.ground));
   check('twelve distinct ash tints', grounds.size === 12, grounds.size);
+}
+
+
+// M4: rules taught alone (VII/VIII/IX), then combined (X/XI/XII)
+{
+  const expect = {
+    7: ['ashDrift'], 8: ['burial'], 9: ['pulse'],
+    10: ['ashDrift', 'burial'], 11: ['ashDrift', 'pulse'],
+    12: ['ashDrift', 'burial', 'pulse'],
+  };
+  const pars = P.LEVELS.slice(6).map((l) => l.par);
+  check('M4 pars VII-XII', JSON.stringify(pars) === '[2,2,3,2,2,2]', pars.join(','));
+  for (const level of P.LEVELS.slice(6)) {
+    const keys = Object.keys(level.rules || {}).sort();
+    check(`field ${level.n} rules ${expect[level.n].join('+')}`,
+      JSON.stringify(keys) === JSON.stringify([...expect[level.n]].sort()), keys.join(','));
+  }
+  for (const level of P.LEVELS.slice(0, 6)) {
+    check(`field ${level.n} still plain`, !level.rules);
+  }
+  // Ablation: every active rule binds. Turning it off must change
+  // par, shift the candidates a rule-ignoring reader deduces from
+  // the true readings, change single-stake candidate totals, or
+  // (burial) let a filler sequence keep a proof the ash destroys.
+  const singleTot = (level, rules) => {
+    let t = 0;
+    for (let y = 0; y < level.h; y++) for (let x = 0; x < level.w; x++) {
+      if (P.isBlocked(level, x, y)) continue;
+      const g = P.createGame(level.n, rules);
+      P.plantStake(g, x, y);
+      t += P.candidates(g).length;
+    }
+    return t;
+  };
+  for (const level of P.LEVELS.slice(6)) {
+    for (const rule of Object.keys(level.rules)) {
+      const abl = { ...level.rules };
+      delete abl[rule];
+      const ablPar = P.solvePar(level, abl).par;
+      // true readings, misread under ablated rules
+      const g = P.createGame(level.n, abl);
+      g.stakes = level.solutionStakes.map(([x, y]) => ({
+        x, y, buried: false, age: 0,
+        reading: P.readingAt(level, x, y, level.rules),
+      }));
+      const misread = P.candidates(g);
+      const misreadIsVent = misread.length === 1 &&
+        misread[0][0] === level.vent[0] && misread[0][1] === level.vent[1];
+      let burialBinds = false;
+      if (rule === 'burial') {
+        outer: for (let y1 = 0; y1 < level.h; y1++) for (let x1 = 0; x1 < level.w; x1++)
+          for (let y2 = 0; y2 < level.h; y2++) for (let x2 = 0; x2 < level.w; x2++) {
+            const seq = [...level.solutionStakes, [x1, y1], [x2, y2]];
+            if (new Set(seq.map((p) => p.join(','))).size < 4) continue;
+            if (seq.some(([x, y]) => P.isBlocked(level, x, y))) continue;
+            const gb = P.createGame(level.n);
+            const ga = P.createGame(level.n, abl);
+            let ok = true;
+            for (const [x, y] of seq) {
+              if (!P.plantStake(gb, x, y).ok) ok = false;
+              P.plantStake(ga, x, y);
+            }
+            if (ok && P.candidates(gb).length > 1 && P.candidates(ga).length === 1) {
+              burialBinds = true; break outer;
+            }
+          }
+      }
+      const binds = ablPar !== level.par || !misreadIsVent ||
+        singleTot(level, abl) !== singleTot(level, level.rules) || burialBinds;
+      check(`field ${level.n} ${rule} binds (ablation)`, binds,
+        `par ${level.par}->${ablPar} misread ${JSON.stringify(misread)}`);
+      console.log(`  field ${level.n} ablate ${rule}: par ${level.par}->${ablPar}, ` +
+        `misread candidates ${JSON.stringify(misread)}`);
+    }
+  }
 }
 
 console.log(`smoke: ${passed} passed, ${failed} failed`);

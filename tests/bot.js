@@ -1,4 +1,4 @@
-// The Ashfall Observatory v0.3.0 — solver + bot gates.
+// The Ashfall Observatory v0.4.0 — solver + bot gates.
 import * as P from '../physics.js';
 
 let passed = 0, failed = 0;
@@ -25,24 +25,33 @@ for (const level of P.LEVELS) {
     check(`field ${level.n} solver bot clears at par rank S`,
       d.hit && d.rank === 'S' && P.stakesUsed(g) === level.par);
   }
-  // adaptive bot: greedy information stakes, drill when unique —
-  // proves the field is deducible without knowing the answer.
+  // adaptive bot: greedy information stakes (expected suspects,
+  // spread tiebreak), reading the field's rules correctly — proves
+  // the field is deducible without knowing the answer.
   {
     const g = P.createGame(level.n);
     let guard = 0;
     while (P.candidates(g).length > 1 && P.stakesUsed(g) < level.budget && guard++ < 20) {
+      const cur = P.candidates(g);
       let best = null, bestScore = Infinity;
       for (let y = 0; y < level.h; y++) for (let x = 0; x < level.w; x++) {
         if (P.isBlocked(level, x, y)) continue;
         if (g.stakes.some((s) => s.x === x && s.y === y)) continue;
-        // worst-case candidate count over possible readings
         const buckets = new Map();
-        for (const [cx, cy] of P.candidates(g)) {
-          const d = P.dist(x, y, cx, cy);
-          buckets.set(d, (buckets.get(d) || 0) + 1);
+        for (const [cx, cy] of cur) {
+          const key = P.readingKey(P.readingFor(x, y, cx, cy, g.rules));
+          buckets.set(key, (buckets.get(key) || 0) + 1);
         }
-        const worst = Math.max(...buckets.values());
-        if (worst < bestScore) { bestScore = worst; best = [x, y]; }
+        const vals = [...buckets.values()];
+        let score = vals.reduce((a, v) => a + v * v, 0) + Math.max(...vals) * 0.01;
+        if (g.rules.burial && P.liveStakes(g).length >= g.rules.burial) {
+          score += cur.length * 0.6; // planting now buries the oldest ring
+        }
+        if (g.stakes.length) {
+          const spread = Math.min(...g.stakes.map((s) => P.dist(x, y, s.x, s.y)));
+          score -= spread * 0.001;
+        }
+        if (score < bestScore) { bestScore = score; best = [x, y]; }
       }
       if (!best) break;
       P.plantStake(g, ...best);
@@ -52,6 +61,7 @@ for (const level of P.LEVELS) {
     check(`field ${level.n} adaptive bot deduces and clears`,
       d.hit && P.stakesUsed(g) <= level.par + 2,
       `stakes ${P.stakesUsed(g)} cands ${cands.length}`);
+    console.log(`  field ${level.n} adaptive stakes ${P.stakesUsed(g)} (par ${level.par}, budget ${level.budget})`);
   }
   // no-input bot never wins
   {
@@ -95,6 +105,83 @@ for (const level of P.LEVELS) {
     check(`field ${level.n} random bot clears <8%`, pct < 8, pct.toFixed(2) + '%');
     console.log(`  field ${level.n} random clear rate ${pct.toFixed(2)}% (${trials} trials)`);
   }
+}
+
+
+// One-strategy bots must fail the rule fields (M4 depth gate).
+// The ignore-rules bot plays the plain game on every field: exact
+// readings, no wind correction, band low taken as exact, buried
+// rings remembered. It is the player who never learned the rules.
+for (const level of P.LEVELS.slice(6)) {
+  const g = P.createGame(level.n);
+  const model = () => {
+    // candidates under the bot's plain model of its readings
+    const out = [];
+    for (let y = 0; y < level.h; y++) for (let x = 0; x < level.w; x++) {
+      if (P.isBlocked(level, x, y)) continue;
+      const ok = g.stakes.every((s) => {
+        const claimed = s.reading.exact !== undefined ? s.reading.exact : s.reading.band[0];
+        return P.dist(s.x, s.y, x, y) === claimed;
+      });
+      if (ok) out.push([x, y]);
+    }
+    return out;
+  };
+  let guard = 0;
+  while (model().length !== 1 && P.stakesUsed(g) < level.budget && guard++ < 20) {
+    const cur = model().length ? model() : [[level.vent[0], level.vent[1]]];
+    let best = null, bestScore = Infinity;
+    for (let y = 0; y < level.h; y++) for (let x = 0; x < level.w; x++) {
+      if (P.isBlocked(level, x, y)) continue;
+      if (g.stakes.some((s) => s.x === x && s.y === y)) continue;
+      const buckets = new Map();
+      for (const [cx, cy] of cur) {
+        const d = P.dist(x, y, cx, cy);
+        buckets.set(d, (buckets.get(d) || 0) + 1);
+      }
+      const vals = [...buckets.values()];
+      let score = vals.reduce((a, v) => a + v * v, 0);
+      if (g.stakes.length) {
+        score -= Math.min(...g.stakes.map((s) => P.dist(x, y, s.x, s.y))) * 0.001;
+      }
+      if (score < bestScore) { bestScore = score; best = [x, y]; }
+    }
+    if (!best) break;
+    P.plantStake(g, ...best);
+  }
+  const suspects = model();
+  let won = false;
+  if (suspects.length >= 1) won = P.drill(g, ...suspects[0]).hit;
+  // Burial alone (VIII) cannot stop a two-stake deduction — it binds
+  // exploration, proven by ablation in smoke. Every field where
+  // drift or pulse bends the readings must defeat this bot.
+  if (level.n !== 8) {
+    check(`field ${level.n} ignore-rules bot fails`, !won,
+      `suspects ${JSON.stringify(suspects)}`);
+  } else {
+    console.log(`  field 8 ignore-rules bot won=${won} (burial binds exploration, not a par pair)`);
+  }
+}
+// Fixed-pair bot: same two plots every field, drills their plain
+// agreement. One strategy, no reading of the field.
+{
+  let clears = 0;
+  for (const level of P.LEVELS.slice(6).filter((l) => l.n !== 8)) {
+    const g = P.createGame(level.n);
+    const pair = [[1, 0], [level.w - 2, 0]].filter(([x, y]) => !P.isBlocked(level, x, y));
+    for (const [x, y] of pair) P.plantStake(g, x, y);
+    // plain-model agreement: exact rings, band low taken as exact
+    const cands = [];
+    for (let y = 0; y < level.h; y++) for (let x = 0; x < level.w; x++) {
+      if (P.isBlocked(level, x, y)) continue;
+      if (g.stakes.every((st) => P.dist(st.x, st.y, x, y) ===
+        (st.reading.exact !== undefined ? st.reading.exact : st.reading.band[0]))) {
+        cands.push([x, y]);
+      }
+    }
+    if (cands.length === 1 && P.drill(g, ...cands[0]).hit) clears++;
+  }
+  check('fixed-pair bot fails drift/pulse fields', clears === 0, `clears ${clears}/5`);
 }
 
 console.log(`bot: ${passed} passed, ${failed} failed`);
