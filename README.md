@@ -28,7 +28,7 @@ nor drill; every refusal is named and free. Arrow keys move the
 survey marker, **Space** plants, **Enter** drills, **R** surveys
 again free, **P** pauses, **M** mutes.
 
-## The fields (v0.2.0)
+## The fields (v0.3.0)
 
 | Field | Name | Ground | Par |
 | --- | --- | --- | --- |
@@ -38,11 +38,22 @@ again free, **P** pauses, **M** mutes.
 | IV | The Decoy Corners | The Glassy Apron | 2 |
 | V | The Crack Maze | The Riven Terrace | 2 |
 | VI | The Long Dusk | The Summit Apron | 2 |
+| VII | The Ember Stair | The Cinder Stair | 2 |
+| VIII | The Quiet Shelf | The Pale Shelf | 2 |
+| IX | The Split Caldera | The Caldera Rim | 2 |
+| X | The Listening Hollow | The Hollow | 2 |
+| XI | The Ashen Labyrinth | The Labyrinth Flats | 2 |
+| XII | The Observatory's Eye | The Summit Eye | 2 |
 
 From Field IV the corners themselves are cracked glass — the easy
 corner pair is gone, crack walls split the grounds, and the apron
-widens to nine plots under a failing dusk. Each ground is relit:
-ember rose, violet twilight, then deep indigo.
+widens to nine plots under a failing dusk. Fields VII–XII complete
+the journal in a sawtooth: the rim-cracked Ember Stair, a quiet
+rest shelf with stakes and bits to spare, the split caldera, the
+listening hollow, the braided labyrinth, and the Observatory's Eye
+— ten plots wide, seven deep, four stakes only. Every ground is
+relit, sky and ash together, from ember rose to the deep indigo
+of the summit. All twelve journal cards fit the menu at once.
 
 No-input, spam-one-plot and seeded random bots all fail every
 field; only reading the rings clears them.

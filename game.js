@@ -1,6 +1,6 @@
-// The Ashfall Observatory v0.2.0 — a volcano at dusk, ash on the wind.
+// The Ashfall Observatory v0.3.0 — a volcano at dusk, ash on the wind.
 import * as THREE from 'three';
-import * as P from './physics.js?v=0.2.0';
+import * as P from './physics.js?v=0.3.0';
 
 const $ = (id) => document.getElementById(id);
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
@@ -278,8 +278,8 @@ function ringDiamond(level, x, y, d) {
   // Truthful geometry: the Manhattan ring of radius d around the stake,
   // clipped to the field — it is the reading drawn, not a solution.
   const pts = [];
-  for (let i = 0; i <= d * 4; i++) {
-    const t = i / (d * 4 || 1) * Math.PI * 2;
+  for (let i = 0; i <= d * 8; i++) {
+    const t = i / (d * 8 || 1) * Math.PI * 2;
     // parametrize diamond by angle sectors
     const seg = Math.floor(t / (Math.PI / 2)) % 4;
     const f = (t % (Math.PI / 2)) / (Math.PI / 2);
@@ -294,7 +294,7 @@ function ringDiamond(level, x, y, d) {
     pts.push(new THREE.Vector3(wx, 0.34, wz));
   }
   const group = new THREE.Group();
-  const beadGeo = new THREE.SphereGeometry(0.075, 8, 6);
+  const beadGeo = new THREE.SphereGeometry(0.085, 8, 6);
   const beadMat = new THREE.MeshStandardMaterial({
     color: 0xffc36b, emissive: 0xcc7722, emissiveIntensity: 0.9, roughness: .4 });
   for (const p of pts) {
@@ -400,6 +400,7 @@ function buildField(level) {
   sky.material.uniforms.horizon.value.set(level.sky[1]);
   scene.fog.color.set(level.fog);
   sun.color.set(level.sun);
+  MAT.ash.color.set(level.ground ?? 0xc4ab92);
   updateCursor();
 }
 

@@ -1,7 +1,7 @@
-// The Ashfall Observatory v0.2.0 — pure deterministic sim.
+// The Ashfall Observatory v0.3.0 — pure deterministic sim.
 // No DOM, no randomness: stake readings, drill verdicts, ranks and
 // the sealed depth rules live here; the browser only animates them.
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 
 // A field is a grid of basalt plots. One plot hides the magma vent.
 // The keeper plants listening stakes; each stake reports the exact
@@ -13,37 +13,73 @@ export const LEVELS = [
     n: 1, name: 'First Tremor', field: 'The Ash Flats', w: 7, h: 5,
     vent: [5, 2], blocked: [[1, 2], [2, 2], [3, 4]], drills: 2,
     hint: 'Plant a stake: its ring counts plots to the vent. Two rings cross in few places.',
-    sky: [0x2b1d2e, 0xc97a52], fog: 0x9a7460, sun: 0xffb37a,
+    sky: [0x2b1d2e, 0xc97a52], fog: 0x9a7460, sun: 0xffb37a, ground: 0xc4ab92,
   },
   {
     n: 2, name: 'The Cracked Shelf', field: 'The Basalt Shelf', w: 7, h: 5,
     vent: [1, 3], blocked: [[3, 1], [3, 2], [4, 2], [5, 4]], drills: 2,
     hint: 'Lava cracks take no stake and no drill. Ring the shelf from its corners.',
-    sky: [0x1f1a33, 0xb96a58], fog: 0x8a6558, sun: 0xff9a66,
+    sky: [0x1f1a33, 0xb96a58], fog: 0x8a6558, sun: 0xff9a66, ground: 0xbfa08e,
   },
   {
     n: 3, name: 'Under the Cone', field: 'The Cone Foot', w: 8, h: 5,
     vent: [6, 3], blocked: [[2, 0], [3, 1], [4, 1], [4, 3], [1, 4]], drills: 2,
     hint: 'A wide field lies with two rings. A third stake, placed to split the suspects, tells truth.',
-    sky: [0x171226, 0xa85a5e], fog: 0x7a5a5e, sun: 0xff8a5e,
+    sky: [0x171226, 0xa85a5e], fog: 0x7a5a5e, sun: 0xff8a5e, ground: 0xb2948a,
   },
   {
     n: 4, name: 'The Decoy Corners', field: 'The Glassy Apron', w: 8, h: 6,
     vent: [6, 1], blocked: [[0, 0], [7, 0], [0, 5], [7, 5], [3, 0], [3, 1], [3, 2], [3, 3], [5, 4], [1, 4]], drills: 2,
     hint: 'The corners are cracked glass and take no stake. Ring from the edges they guard.',
-    sky: [0x241631, 0xd98a5a], fog: 0x8f6258, sun: 0xffa06a,
+    sky: [0x241631, 0xd98a5a], fog: 0x8f6258, sun: 0xffa06a, ground: 0xc9a184,
   },
   {
     n: 5, name: 'The Crack Maze', field: 'The Riven Terrace', w: 8, h: 6,
     vent: [2, 4], blocked: [[0, 0], [7, 0], [0, 5], [7, 5], [4, 0], [4, 1], [4, 2], [2, 2], [3, 2], [6, 3], [1, 1]], drills: 2,
     hint: 'Cracks wall the terrace in two. A stake on each side hears more than two together.',
-    sky: [0x1a1c38, 0xb4656b], fog: 0x74606e, sun: 0xff8f6e,
+    sky: [0x1a1c38, 0xb4656b], fog: 0x74606e, sun: 0xff8f6e, ground: 0xa89096,
   },
   {
     n: 6, name: 'The Long Dusk', field: 'The Summit Apron', w: 9, h: 6,
     vent: [7, 4], blocked: [[0, 0], [8, 0], [0, 5], [8, 5], [2, 1], [3, 1], [4, 1], [4, 2], [4, 3], [6, 0], [1, 4], [7, 2]], drills: 2,
     hint: 'Nine plots wide and the light failing. Spread stakes far apart; close rings agree too easily.',
-    sky: [0x12142c, 0x9e5560], fog: 0x665468, sun: 0xff7f5e,
+    sky: [0x12142c, 0x9e5560], fog: 0x665468, sun: 0xff7f5e, ground: 0x9a8a9c,
+  },
+  {
+    n: 7, name: 'The Ember Stair', field: 'The Cinder Stair', w: 9, h: 6,
+    vent: [4, 2], blocked: [[0, 0], [8, 0], [0, 5], [8, 5], [1, 0], [7, 0], [0, 2], [8, 3], [1, 5], [7, 5], [2, 3], [3, 2], [5, 4]], drills: 2,
+    hint: 'The rim is cracked where you would ring from. Listen from the stair itself.',
+    sky: [0x20142c, 0xe08a4e], fog: 0x8f5f4a, sun: 0xffa668, ground: 0xc79a76,
+  },
+  {
+    n: 8, name: 'The Quiet Shelf', field: 'The Pale Shelf', w: 9, h: 6,
+    vent: [6, 3], blocked: [[0, 0], [8, 0], [0, 5], [8, 5], [3, 1], [3, 2]], drills: 3, budget: 6,
+    hint: 'A quiet shelf at first light, stakes to spare. Spend one to be certain.',
+    sky: [0x2c2a44, 0xe8b07a], fog: 0xa8876e, sun: 0xffc98a, ground: 0xd6bd9c,
+  },
+  {
+    n: 9, name: 'The Split Caldera', field: 'The Caldera Rim', w: 10, h: 6,
+    vent: [8, 4], blocked: [[0, 0], [9, 0], [0, 5], [9, 5], [4, 0], [4, 1], [4, 2], [4, 3], [5, 3], [5, 4], [5, 5], [2, 3], [7, 1]], drills: 2,
+    hint: 'A crack splits the caldera rim to rim. One stake each side, or the rings lie together.',
+    sky: [0x1a1430, 0xc96a52], fog: 0x7d5a56, sun: 0xff9660, ground: 0xb08a7c,
+  },
+  {
+    n: 10, name: 'The Listening Hollow', field: 'The Hollow', w: 9, h: 6,
+    vent: [3, 3], blocked: [[0, 0], [8, 0], [0, 5], [8, 5], [5, 2], [5, 3], [2, 1]], drills: 3, budget: 6,
+    hint: 'The hollow holds its breath. Three bits, a full satchel — listen long, drill once.',
+    sky: [0x14262e, 0x8aa87e], fog: 0x5f7268, sun: 0xffc98a, ground: 0xa8b096,
+  },
+  {
+    n: 11, name: 'The Ashen Labyrinth', field: 'The Labyrinth Flats', w: 10, h: 7,
+    vent: [2, 5], blocked: [[0, 0], [9, 0], [0, 6], [9, 6], [3, 0], [3, 1], [3, 2], [6, 2], [6, 3], [6, 4], [4, 5], [7, 5], [1, 3], [8, 1]], drills: 2,
+    hint: 'Crack walls braid the flats. Stake the braid\'s ends, not its knots.',
+    sky: [0x1c1a2e, 0x9a7a8a], fog: 0x6e6070, sun: 0xffa87e, ground: 0x9c94a4,
+  },
+  {
+    n: 12, name: "The Observatory's Eye", field: 'The Summit Eye', w: 10, h: 7,
+    vent: [5, 3], blocked: [[0, 0], [9, 0], [0, 6], [9, 6], [1, 0], [8, 0], [0, 2], [9, 4], [1, 6], [8, 6], [3, 3], [6, 3], [5, 1], [5, 5]], drills: 2, budget: 4,
+    hint: 'Four stakes only, and the rim is cracked. Every ring must earn its place.',
+    sky: [0x0e1026, 0xc25a4a], fog: 0x5e4a56, sun: 0xff8a5e, ground: 0x8f8296,
   },
 ];
 
@@ -107,7 +143,7 @@ for (const level of LEVELS) {
   const { par, stakes } = solvePar(level);
   level.par = par;
   level.solutionStakes = stakes;
-  level.budget = par + 3;
+  if (level.budget === undefined) level.budget = par + 3;
 }
 
 export function createGame(levelN) {

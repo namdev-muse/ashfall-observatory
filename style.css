@@ -1,4 +1,4 @@
-/* The Ashfall Observatory v0.2.0 — field-journal UI: charcoal,
+/* The Ashfall Observatory v0.3.0 — field-journal UI: charcoal,
    ash parchment, brass fittings, ember accents. Custom-authored. */
 :root {
   --ink: #2a1c14;
@@ -36,7 +36,7 @@ body { font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif; color:
 .pip.spent { background: #b8a888; border-color: #8a7a5c; opacity: .45; box-shadow: none; }
 #field-sub { font-style: italic; color: #6b4f33; margin: 4px 0 8px; }
 #hint { font-size: 16px; line-height: 1.35; }
-#rule-chips, #menu-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+#rule-chips, #menu-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 3px; }
 .chip {
   font-size: 13px; padding: 3px 10px; border-radius: 999px;
   border: 1.5px solid var(--sage); color: #3c4a34; background: rgba(93,107,82,.12);
@@ -73,7 +73,7 @@ body { font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif; color:
 .brass-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #4c330f; }
 .brass-btn.drill { background: linear-gradient(180deg, #d2693f, #96401f); border-color: #5e2812; box-shadow: 0 4px 0 #4a1f0d, 0 10px 20px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.4); }
 .brass-btn.armed { outline: 3px solid #ffb37a; outline-offset: 2px; filter: brightness(1.18); }
-.brass-btn.big { font-size: 23px; padding: 15px 40px; }
+.brass-btn.big { font-size: 22px; padding: 12px 36px; }
 .brass-btn kbd {
   font-family: inherit; font-size: 13px; background: rgba(0,0,0,.35);
   border: 1px solid rgba(255,255,255,.5); border-radius: 5px; padding: 2px 8px;
@@ -102,11 +102,11 @@ body { font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif; color:
   padding: 20px; z-index: 5;
 }
 .tablet {
-  width: min(880px, 96vw); max-height: 94vh; overflow-y: auto; text-align: center;
+  width: min(1040px, 97vw); max-height: 96vh; overflow-y: auto; text-align: center;
   background: linear-gradient(165deg, #f4e8cd, #e2cfa6 70%, #d9c294);
   border: 3px solid var(--brass); border-radius: 10px 26px 10px 26px;
   box-shadow: 0 30px 70px rgba(0,0,0,.65), inset 0 0 0 6px rgba(169,124,47,.16);
-  padding: 20px 40px 18px;
+  padding: 12px 34px 10px;
   animation: tablet-in .45s cubic-bezier(.2,1.4,.4,1);
 }
 .tablet.small { width: min(560px, 96vw); }
@@ -118,19 +118,19 @@ body { font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif; color:
 .tablet-rule::before, .tablet-rule::after { content: ''; flex: 1; height: 2px; background: linear-gradient(90deg, transparent, var(--brass), transparent); }
 .diamond { width: 13px; height: 13px; background: var(--ember); transform: rotate(45deg); border: 2px solid #7a3418; }
 .title {
-  font-size: clamp(38px, 6vw, 58px); line-height: 1.02; font-variant: small-caps;
+  font-size: clamp(34px, 4.6vw, 50px); line-height: 1.02; font-variant: small-caps;
   letter-spacing: .03em; color: #33200f;
   text-shadow: 0 2px 0 rgba(255,255,255,.55), 0 6px 18px rgba(90,50,20,.35);
 }
-.tagline { font-style: italic; font-size: 19px; color: #5a3d24; margin: 10px 0 16px; line-height: 1.45; }
-#field-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0 4px; }
+.tagline { font-style: italic; font-size: 18px; color: #5a3d24; margin: 8px 0 12px; line-height: 1.45; }
+#field-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 11px 0 2px; }
 .field-card {
   font-family: inherit; cursor: pointer; text-align: center;
   background:
     repeating-linear-gradient(45deg, rgba(93,107,82,.14) 0 12px, transparent 12px 24px),
     linear-gradient(160deg, #fbf2da, #ecd9ae);
   border: 2px solid var(--brass); border-radius: 8px 18px 8px 18px;
-  padding: 10px 10px 8px; color: var(--ink);
+  padding: 8px 8px 6px; color: var(--ink);
   box-shadow: 0 5px 0 rgba(110,79,28,.55), 0 12px 22px rgba(60,35,10,.28);
   transition: transform .14s ease, filter .14s ease;
   animation: card-in .5s cubic-bezier(.2,1.4,.4,1) backwards;
@@ -139,11 +139,11 @@ body { font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif; color:
 .field-card.locked { opacity: .55; cursor: not-allowed; filter: grayscale(.5); }
 @keyframes card-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 .field-card .fc-num { font-size: 13px; letter-spacing: .28em; color: #8a5f22; }
-.field-card .fc-name { font-size: 21px; font-variant: small-caps; margin: 5px 0 3px; line-height: 1.1; }
-.field-card .fc-sub { font-style: italic; font-size: 14px; color: #6b4f33; }
+.field-card .fc-name { font-size: 18px; font-variant: small-caps; margin: 5px 0 3px; line-height: 1.1; }
+.field-card .fc-sub { font-style: italic; font-size: 13px; color: #6b4f33; }
 .field-card .fc-rank { margin-top: 3px; font-size: 15px; color: var(--ember); letter-spacing: .12em; min-height: 17px; }
 #menu-chips { justify-content: center; }
-.tablet-foot { display: flex; gap: 14px; justify-content: center; margin-top: 10px; }
+.tablet-foot { display: flex; gap: 14px; justify-content: center; margin-top: 8px; }
 .setting {
   display: flex; justify-content: space-between; align-items: center;
   font-size: 18px; padding: 12px 6px; border-bottom: 1px dashed rgba(138,95,34,.5);
@@ -163,8 +163,19 @@ body { font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif; color:
   #journal { width: min(320px, 88vw); padding: 12px 16px; }
   #field-name { font-size: 23px; }
   #hint { font-size: 14px; }
-  #field-cards { grid-template-columns: 1fr; }
-  .tablet { padding: 22px 20px; }
+  #field-cards { grid-template-columns: repeat(3, 1fr); gap: 7px; margin: 10px 0 2px; }
+  .tablet { padding: 14px 14px 12px; }
+  .title { font-size: 30px; }
+  .tagline { font-size: 14px; margin: 6px 0 9px; }
+  .tagline br { display: none; }
+  .brass-btn.big { font-size: 17px; padding: 10px 20px; }
+  .field-card { padding: 6px 4px 5px; }
+  .field-card .fc-num { font-size: 10px; letter-spacing: .18em; }
+  .field-card .fc-name { font-size: 13px; }
+  .field-card .fc-sub { font-size: 11px; }
+  .field-card .fc-rank { font-size: 12px; min-height: 14px; }
+  .chip { font-size: 11px; padding: 2px 7px; }
+  .ghost-btn { font-size: 14px; padding: 8px 16px; }
   #controls { flex-wrap: wrap; justify-content: center; border-radius: 22px; width: 94vw; }
   .brass-btn { font-size: 16px; padding: 10px 16px; }
   #banner { bottom: 168px; font-size: 15px; }
