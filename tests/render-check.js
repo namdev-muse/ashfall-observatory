@@ -1,0 +1,123 @@
+// The Ashfall Observatory v0.1.0 — headless render check.
+import path from 'node:path';
+import { launchGame, makeChecker, GAME_DIR } from './browser-harness.js';
+
+const { check, summary } = makeChecker('render-check');
+const SHOTS = path.join(GAME_DIR, 'docs', 'screenshots');
+const game = await launchGame({ width: 1280, height: 720 });
+const { page } = game;
+const state = () => page.evaluate(() => window.__ashfall.state());
+
+try {
+  await game.goto('?unlock=1');
+  let s = await state();
+  check('hook reports version 0.1.0', s.version === '0.1.0', s.version);
+  check('menu first', s.screen === 'menu', s.screen);
+  check('menu title visible', await page.locator('.title').isVisible());
+  check('three field cards', await page.locator('.field-card').count() === 3);
+  await page.waitForTimeout(600);
+  await game.shot(path.join(SHOTS, 'menu-1280x720.png'));
+
+  // start field 1 via card
+  await page.locator('.field-card').first().click();
+  await page.waitForTimeout(500);
+  s = await state();
+  check('field 1 starts in play', s.screen === 'play' && s.level === 1, JSON.stringify(s));
+  await game.shot(path.join(SHOTS, 'field1-1280x720.png'));
+
+  // plant solution stakes through the hook, rings narrow to one
+  const sol = await page.evaluate(() => window.__ashfall.solution());
+  for (const st of sol.stakes) {
+    await page.evaluate(([x, y]) => window.__ashfall.plant(x, y), [st.x, st.y]);
+    await page.waitForTimeout(450);
+  }
+  s = await state();
+  check('solution stakes planted at par', s.stakesUsed === s.par, JSON.stringify(s));
+  check('rings leave one candidate', s.candidates === 1, s.candidates);
+  await game.shot(path.join(SHOTS, 'field1-rings-1280x720.png'));
+
+  // duplicate + crack denials are named, free
+  const dup = await page.evaluate(([x, y]) => window.__ashfall.plant(x, y), [sol.stakes[0].x, sol.stakes[0].y]);
+  check('duplicate stake denied', dup.ok === false && /already listens/.test(dup.message), dup.message);
+
+  // drill the vent, win rank S
+  const res = await page.evaluate(([x, y]) => window.__ashfall.drill(x, y), [sol.vent.x, sol.vent.y]);
+  check('drill hits vent rank S', res.ok && res.hit && res.rank === 'S', JSON.stringify(res));
+  await page.waitForTimeout(1600);
+  s = await state();
+  check('win screen shows', s.screen === 'win' && s.won, s.screen);
+  await game.shot(path.join(SHOTS, 'win-1280x720.png'));
+
+  // next field, cold drill names distance
+  await page.locator('#next-btn').click();
+  await page.waitForTimeout(500);
+  s = await state();
+  check('field 2 starts', s.level === 2 && s.screen === 'play', JSON.stringify(s));
+  const miss = await page.evaluate(() => window.__ashfall.drill(6, 0));
+  check('cold drill names miss', miss.ok && !miss.hit && miss.near > 0, JSON.stringify(miss));
+  await page.waitForTimeout(500);
+  await game.shot(path.join(SHOTS, 'field2-1280x720.png'));
+
+  // keyboard: arrows + space plant, D arms drill, R restarts
+  await page.keyboard.press('r');
+  await page.waitForTimeout(400);
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press(' ');
+  await page.waitForTimeout(450);
+  s = await state();
+  check('keyboard plants a stake', s.stakesUsed === 1, JSON.stringify(s));
+  await page.keyboard.press('d');
+  s = await state();
+  check('D arms drill mode', s.mode === 'drill', s.mode);
+  await page.keyboard.press('p');
+  await page.waitForTimeout(300);
+  s = await state();
+  check('pause overlay', s.screen === 'pause', s.screen);
+  await page.locator('#resume-btn').click();
+  await page.waitForTimeout(300);
+
+  // field 3 via deep link, solution line
+  await game.goto('?level=3&unlock=1');
+  await page.waitForTimeout(500);
+  const sol3 = await page.evaluate(() => window.__ashfall.solution());
+  for (const st of sol3.stakes) {
+    await page.evaluate(([x, y]) => window.__ashfall.plant(x, y), [st.x, st.y]);
+    await page.waitForTimeout(450);
+  }
+  s = await state();
+  check('field 3 rings leave one candidate', s.candidates === 1, s.candidates);
+  await game.shot(path.join(SHOTS, 'field3-rings-1280x720.png'));
+
+  // size sweep: plaque/controls/menu not clipped
+  for (const [w, h, tag] of [[2560, 1080, '2560x1080'], [1080, 2340, '1080x2340']]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.waitForTimeout(600);
+    const clip = await page.evaluate(() => {
+      const out = {};
+      for (const [name, sel] of [['journal', '#journal'], ['controls', '#controls']]) {
+        const r = document.querySelector(sel).getBoundingClientRect();
+        out[name] = r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1;
+      }
+      return out;
+    });
+    check(`journal not clipped at ${tag}`, clip.journal);
+    check(`controls not clipped at ${tag}`, clip.controls);
+    await game.shot(path.join(SHOTS, `field3-${tag}.png`));
+    await page.evaluate(() => document.querySelector('#menu-btn').click());
+    await page.waitForTimeout(500);
+    const menuClip = await page.evaluate(() => {
+      const r = document.querySelector('.tablet').getBoundingClientRect();
+      return r.left >= -1 && r.right <= innerWidth + 1;
+    });
+    check(`menu panel not clipped at ${tag}`, menuClip);
+    await game.shot(path.join(SHOTS, `menu-${tag}.png`));
+    await page.evaluate(() => window.__ashfall.start(3));
+    await page.waitForTimeout(400);
+  }
+
+  check('no console errors', game.errors.length === 0, game.errors.join(' | '));
+} finally {
+  await game.close();
+}
+process.exit(summary() ? 1 : 0);
