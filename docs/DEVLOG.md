@@ -1,5 +1,28 @@
 # Devlog — The Ashfall Observatory
 
+## v0.5.0 — M5: the PEAK pass (2026-12-23)
+
+The board takes the frame now: camera pulled in until the survey
+ground fills most of the width, coordinates stamped along the
+brass rails, and hovering a plot names it (`Plot 4,2`) while its
+row and column light — the M4 playtest's row-aiming misses were
+the first defect fixed. Rings are continuous coloured ribbons
+(one hue per stake, matching its gem and dish number) with brass
+beads only on true lattice plots; the pulse's inner ring is
+dashed so the pair can be told apart. Lava cracks are jagged
+fissures with a thin ember core instead of bright bars.
+
+The world layers up: ash drifts and wind-streaked ash texture
+(the saturated red plain is gone), basalt column clusters frame
+the ground, lantern posts flank it, distant ridges and first
+stars close the sky, the cone wears an ash cap with gullied lava
+channels off to the left, and the observatory hut — lit window,
+telescope, door — stands on the right. The menu tablet shrinks
+and turns translucent over the live dusk, cards lose their
+stripes for stamped parchment with wax-seal ranks, and the two
+mode buttons are a proper segmented pair (**1** stakes, **2**
+drill) instead of a toggle that could arm the drill by accident.
+
 ## v0.4.0 — M4: the rules unsealed (2026-12-23)
 
 Ash drift, burial and the pressure pulse leave their "?" chips.
