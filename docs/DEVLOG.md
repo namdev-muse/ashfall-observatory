@@ -1,5 +1,33 @@
 # Devlog — The Ashfall Observatory
 
+## v0.4.0 — M4: the rules unsealed (2026-12-23)
+
+Ash drift, burial and the pressure pulse leave their "?" chips.
+Taught alone, then combined: VII bends every reading east (rings
+agree downwind of the vent; the falling ash blows east with it),
+VIII lets only three rings listen at once (a fourth stake buries
+the oldest under a growing mound, ring and number gone), IX pairs
+every reading into two rings. X binds drift south with burial, XI
+drift east with pulse, XII all three — paired rings bent north,
+four stakes, a fourth silencing the oldest.
+
+The pulse needed a redesign before it could ship: a symmetric
+band one plot either side of the truth destroyed the deduction
+(solver par above four, the adaptive bot stranded with five
+suspects), and a one-sided band secretly encoded the exact
+distance at its low end. The shipped pulse rounds the distance up
+to an even count and reports the pair below it — two rings, the
+vent on one of them, neither end exact. Pars VII–XII are
+2/2/3/2/2/2; the sawtooth satchels 5/6/5/6/5/4 stand.
+
+Every rule is ablation-tested on its fields: turning it off must
+change par, shift the candidates a rule-ignoring reader deduces
+from the true readings, change single-stake candidate totals, or
+(burial) let a filler sequence keep a proof the ash destroys. An
+ignore-rules bot fails VII, IX, X, XI and XII; a fixed-pair bot
+fails every drift/pulse field. The adaptive bot, reading the
+rules correctly, deduces all twelve within par + 1.
+
 ## v0.3.0 — M3: the full journal (2026-12-23)
 
 Fields VII–XII complete the twelve. The pacing is a sawtooth:
