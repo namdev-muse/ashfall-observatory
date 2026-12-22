@@ -1,4 +1,4 @@
-/* The Ashfall Observatory v0.3.0 — field-journal UI: charcoal,
+/* The Ashfall Observatory v0.4.0 — field-journal UI: charcoal,
    ash parchment, brass fittings, ember accents. Custom-authored. */
 :root {
   --ink: #2a1c14;
@@ -42,6 +42,12 @@ body { font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif; color:
   border: 1.5px solid var(--sage); color: #3c4a34; background: rgba(93,107,82,.12);
 }
 .chip.sealed { border-style: dashed; border-color: #9a8465; color: #7a6547; background: rgba(154,132,101,.10); }
+.chip.active {
+  border-color: var(--ember); color: #7a2c14; font-weight: bold;
+  background: linear-gradient(160deg, rgba(200,80,46,.20), rgba(217,169,78,.22));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 2px 5px rgba(90,40,15,.25);
+}
+.chip.dormant { border-color: #b3a284; color: #8a7554; background: rgba(154,132,101,.07); }
 #readout { margin-top: 8px; font-style: italic; color: #5a3d24; min-height: 22px; }
 
 #banner {

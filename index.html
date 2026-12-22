@@ -6,7 +6,7 @@
 <title>The Ashfall Observatory</title>
 <meta name="description" content="A 3D volcano triangulation puzzle. Plant listening stakes, read their rings, deduce the hidden vent, then drill.">
 <link rel="icon" href="favicon.svg">
-<link rel="stylesheet" href="style.css?v=0.3.0">
+<link rel="stylesheet" href="style.css?v=0.4.0">
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
 </script>
@@ -22,11 +22,7 @@
     </div>
     <p id="field-sub">The Ash Flats · Field I · par 2</p>
     <p id="hint"></p>
-    <div id="rule-chips">
-      <span class="chip sealed" title="Sealed until the deeper fields">? Ash drift</span>
-      <span class="chip sealed" title="Sealed until the deeper fields">? Burial</span>
-      <span class="chip sealed" title="Sealed until the deeper fields">? Pressure pulse</span>
-    </div>
+    <div id="rule-chips"></div>
     <p id="readout">No stakes planted. The mountain is quiet.</p>
   </section>
 
@@ -55,9 +51,9 @@
     <button id="play-btn" class="brass-btn big"><span>Enter the ash fields</span></button>
     <div id="field-cards"></div>
     <div id="menu-chips">
-      <span class="chip sealed">? Ash drift · deeper fields</span>
-      <span class="chip sealed">? Burial · deeper fields</span>
-      <span class="chip sealed">? Pressure pulse · deeper fields</span>
+      <span class="chip sealed">Ash drift · Field VII</span>
+      <span class="chip sealed">Burial · Field VIII</span>
+      <span class="chip sealed">Pressure pulse · Field IX</span>
     </div>
     <div class="tablet-foot">
       <button id="how-btn" class="ghost-btn">How to listen</button>
@@ -76,6 +72,14 @@
     arm the drill, then click the vent. Drill bits are few; a cold hole
     costs one and tells you how far it missed. Stakes are few too —
     rank is graded against par.</p>
+    <p>Deeper fields bend the listening. <strong>Ash drift</strong>
+    (Field VII) bends every reading downwind: rings agree one plot
+    downwind of the vent, so step back upwind to drill.
+    <strong>Burial</strong> (Field VIII) lets only three rings listen
+    at once — a fourth stake buries the oldest and its ring is gone.
+    The <strong>pressure pulse</strong> (Field IX) pairs every
+    reading into two rings; the vent lies on one of them, never told
+    which. Later fields combine them.</p>
     <p>Arrow keys move the survey marker, <strong>Space</strong> plants,
     <strong>Enter</strong> drills, <strong>R</strong> surveys again free,
     <strong>P</strong> pauses, <strong>M</strong> mutes. Lava cracks take
@@ -122,6 +126,6 @@
   </section>
 </div>
 
-<script type="module" src="game.js?v=0.3.0"></script>
+<script type="module" src="game.js?v=0.4.0"></script>
 </body>
 </html>

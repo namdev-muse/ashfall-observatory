@@ -1,9 +1,14 @@
-// The Ashfall Observatory v0.3.0 — a volcano at dusk, ash on the wind.
+// The Ashfall Observatory v0.4.0 — a volcano at dusk, ash on the wind.
 import * as THREE from 'three';
-import * as P from './physics.js?v=0.3.0';
+import * as P from './physics.js?v=0.4.0';
 
 const $ = (id) => document.getElementById(id);
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+const DIRS = { '1,0': 'east', '-1,0': 'west', '0,1': 'south', '0,-1': 'north' };
+const dirName = (d) => DIRS[d.join(',')] || '';
+const oppName = (d) => DIRS[[-d[0], -d[1]].join(',')] || '';
+const readingLabel = (r) => r.exact !== undefined ? String(r.exact)
+  : (r.band[0] === r.band[1] ? String(r.band[0]) : r.band.join('\u2013'));
 const params = new URLSearchParams(location.search);
 const unlockAll = params.has('unlock');
 
@@ -252,6 +257,8 @@ let cursorMesh = null;
 let hoverMesh = null;
 let drillRig = null;
 let ventMesh = null;
+let stakeViews = [];
+let windVec = [0, 0];
 const anims = [];
 
 const cellToWorld = (level, x, y) => ({
@@ -259,22 +266,23 @@ const cellToWorld = (level, x, y) => ({
   wz: y - (level.h - 1) / 2,
 });
 
-function numberSprite(n) {
+function numberSprite(text) {
   const c = document.createElement('canvas'); c.width = c.height = 128;
   const g = c.getContext('2d');
   g.beginPath(); g.arc(64, 64, 52, 0, Math.PI * 2);
   g.fillStyle = '#efe3cb'; g.fill();
   g.lineWidth = 7; g.strokeStyle = '#a97c2f'; g.stroke();
-  g.fillStyle = '#33200f'; g.font = 'bold 62px Georgia, serif';
+  g.fillStyle = '#33200f';
+  g.font = `bold ${String(text).length > 1 ? 42 : 62}px Georgia, serif`;
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText(String(n), 64, 68);
+  g.fillText(String(text), 64, 68);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
   const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false }));
   spr.scale.setScalar(0.72);
   return spr;
 }
 
-function ringDiamond(level, x, y, d) {
+function ringDiamond(level, x, y, d, opts = {}) {
   // Truthful geometry: the Manhattan ring of radius d around the stake,
   // clipped to the field — it is the reading drawn, not a solution.
   const pts = [];
@@ -294,9 +302,11 @@ function ringDiamond(level, x, y, d) {
     pts.push(new THREE.Vector3(wx, 0.34, wz));
   }
   const group = new THREE.Group();
-  const beadGeo = new THREE.SphereGeometry(0.085, 8, 6);
+  const beadGeo = new THREE.SphereGeometry(opts.bead || 0.085, 8, 6);
   const beadMat = new THREE.MeshStandardMaterial({
-    color: 0xffc36b, emissive: 0xcc7722, emissiveIntensity: 0.9, roughness: .4 });
+    color: opts.color || 0xffc36b, emissive: opts.emissive || 0xcc7722,
+    emissiveIntensity: opts.glow ?? 0.9, roughness: .4,
+    transparent: !!opts.opacity, opacity: opts.opacity ?? 1 });
   for (const p of pts) {
     if (!p) continue;
     const bead = new THREE.Mesh(beadGeo, beadMat);
@@ -349,6 +359,8 @@ function buildField(level) {
   }
 
   stakeGroup = new THREE.Group();
+  stakeViews = [];
+  windVec = level.rules && level.rules.ashDrift ? level.rules.ashDrift : [0, 0];
   fieldGroup.add(stakeGroup);
 
   cursorMesh = new THREE.Group();
@@ -412,17 +424,62 @@ function addStakeMesh(stake) {
   post.position.y = 0.6; post.castShadow = true; g.add(post);
   const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.12, 0.2, 16, 1, true), MAT.brass);
   dish.position.y = 1.16; dish.castShadow = true; g.add(dish);
-  const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.13),
-    new THREE.MeshStandardMaterial({ color: 0xffb37a, emissive: 0xff7a33, emissiveIntensity: 1.6 }));
+  const gemMat = new THREE.MeshStandardMaterial({
+    color: 0xffb37a, emissive: 0xff7a33, emissiveIntensity: 1.6 });
+  const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.13), gemMat);
   gem.position.y = 1.32; g.add(gem);
-  const num = numberSprite(stake.reading.exact);
+  const num = numberSprite(readingLabel(stake.reading));
   num.position.set(0, 1.95, 0); g.add(num);
+  // ash mound that grows as burial nears, swallows the stake whole
+  const mound = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.55, 12),
+    new THREE.MeshStandardMaterial({ map: ashTex, roughness: 1, color: 0xe2d2b4 }));
+  mound.position.y = 0.16; mound.scale.setScalar(0.001);
+  mound.castShadow = true; g.add(mound);
   g.position.set(wx, 1.6, wz);
   stakeGroup.add(g);
   anims.push({ obj: g, from: 1.6, to: 0.12, t: 0, dur: 0.34, ease: (v) => 1 - Math.pow(1 - v, 3) });
-  const ring = ringDiamond(level, stake.x, stake.y, stake.reading.exact);
-  ring.visible = stake.reading.exact > 0;
+  // the reading drawn truthfully: one ring, or the pulse's pair
+  const ring = new THREE.Group();
+  if (stake.reading.exact !== undefined) {
+    if (stake.reading.exact > 0) ring.add(ringDiamond(level, stake.x, stake.y, stake.reading.exact));
+  } else {
+    const [lo, hi] = stake.reading.band;
+    if (hi > 0) ring.add(ringDiamond(level, stake.x, stake.y, hi));
+    if (lo > 0) {
+      ring.add(ringDiamond(level, stake.x, stake.y, lo,
+        { bead: 0.06, color: 0xe8dcc8, emissive: 0x9a7a52, glow: 0.45, opacity: 0.85 }));
+    }
+  }
   stakeGroup.add(ring);
+  stakeViews.push({ group: g, ring, num, gem, gemMat, mound, dish });
+  refreshStakeViews();
+}
+
+// Burial made visible: mounds grow on ageing stakes, the oldest
+// live gem pulses when the next stake would silence it, and a
+// buried stake sinks with its ring and number gone.
+function refreshStakeViews() {
+  if (!game) return;
+  const burial = game.rules.burial;
+  const live = P.liveStakes(game);
+  game.stakes.forEach((stake, i) => {
+    const v = stakeViews[i];
+    if (!v) return;
+    if (stake.buried) {
+      v.ring.visible = false;
+      v.num.visible = false;
+      v.mound.scale.set(1.5, 2.1, 1.5);
+      v.gemMat.emissiveIntensity = 0.04;
+      v.gemMat.color.set(0x8a7a6a);
+      v.dish.rotation.z = 0.5;
+      v.group.position.y = -0.42;
+    } else if (burial) {
+      const grow = 0.25 + (stake.age / burial) * 0.95;
+      v.mound.scale.set(grow, grow * 0.8, grow);
+      v.warn = live.length >= burial && stake === live[0] &&
+        P.stakesUsed(game) < game.level.budget;
+    }
+  });
 }
 
 // ---------- HUD / screens ----------
@@ -446,11 +503,37 @@ function updateHUD() {
     pip.className = 'pip' + (i < P.stakesUsed(game) ? ' spent' : '');
     pips.appendChild(pip);
   }
+  buildRuleChips(level);
   $('mode-label').textContent = mode === 'stake' ? 'Plant stakes' : 'Drill armed';
   $('drill-btn').classList.toggle('armed', mode === 'drill');
   $('mode-btn').classList.toggle('armed', mode === 'stake');
 }
 function readout(msg) { $('readout').textContent = msg; }
+
+// Rule chips: lit with the field's terms when active, named when
+// taught but dormant, sealed "?" before their teaching field.
+function buildRuleChips(level) {
+  const wrap = $('rule-chips');
+  wrap.innerHTML = '';
+  const rules = level.rules || {};
+  const defs = [
+    ['ashDrift', rules.ashDrift ? `Ash drift: ${dirName(rules.ashDrift)}` : 'Ash drift'],
+    ['burial', rules.burial ? `Burial: ${rules.burial} rings` : 'Burial'],
+    ['pulse', rules.pulse ? 'Pressure pulse: paired rings' : 'Pressure pulse'],
+  ];
+  for (const [key, label] of defs) {
+    const chip = document.createElement('span');
+    if (rules[key]) { chip.className = 'chip active'; chip.textContent = label; }
+    else if (level.n >= P.RULES[key].from) {
+      chip.className = 'chip dormant'; chip.textContent = P.RULES[key].name + ': still';
+    } else {
+      chip.className = 'chip sealed';
+      chip.textContent = `? ${P.RULES[key].name} \u00b7 Field ${ROMAN[P.RULES[key].from - 1]}`;
+    }
+    chip.title = P.RULES[key].blurb;
+    wrap.appendChild(chip);
+  }
+}
 
 function show(id) {
   for (const s of ['menu', 'how', 'settings', 'pause', 'win', 'lost']) {
@@ -458,6 +541,11 @@ function show(id) {
   }
   screen = id || 'play';
   $('hud').classList.toggle('hidden', screen === 'menu');
+}
+function ruleTag(level) {
+  if (!level.rules) return '';
+  const names = { ashDrift: 'drift', burial: 'burial', pulse: 'pulse' };
+  return ' \u00b7 ' + Object.keys(level.rules).map((k) => names[k]).join(' + ');
 }
 function buildCards() {
   const wrap = $('field-cards');
@@ -469,7 +557,7 @@ function buildCards() {
     card.style.animationDelay = `${i * 0.08}s`;
     card.innerHTML = `<div class="fc-num">FIELD ${ROMAN[level.n - 1]}</div>
       <div class="fc-name">${locked ? 'Unsurveyed' : level.name}</div>
-      <div class="fc-sub">${locked ? 'Clear the field before' : level.field}</div>
+      <div class="fc-sub">${locked ? 'Clear the field before' : level.field + ruleTag(level)}</div>
       <div class="fc-rank">${save.ranks[level.n] ? 'Rank ' + save.ranks[level.n] : ''}</div>`;
     card.addEventListener('click', () => {
       if (locked) { sfx.deny(); return; }
@@ -495,12 +583,30 @@ function plantAt(x, y) {
   const res = P.plantStake(game, x, y);
   if (!res.ok) { sfx.deny(); banner(res.message); return res; }
   addStakeMesh(res.stake);
-  sfx.plant(res.stake.reading.exact);
-  const d = res.stake.reading.exact;
-  readout(d === 0
-    ? 'The dish screams — the vent is under this very stake!'
-    : `Stake at ${x + 1},${y + 1} rings ${d} plot${d === 1 ? '' : 's'} from the vent.`);
-  if (d === 0) banner('Reading zero — drill here!');
+  const r = res.stake.reading;
+  const drift = game.rules.ashDrift;
+  sfx.plant(r.exact !== undefined ? r.exact : r.band[0]);
+  const zero = r.exact === 0 || (r.band && r.band[1] === 0);
+  let line;
+  if (zero && drift) {
+    line = `Reading zero \u2014 the rings agree here, so the vent lies one plot ${oppName(drift)}.`;
+    banner(line);
+  } else if (zero) {
+    line = 'The dish screams \u2014 the vent is under this very stake!';
+    banner('Reading zero \u2014 drill here!');
+  } else if (r.band) {
+    line = `Stake at ${x + 1},${y + 1} rings ${readingLabel(r)} \u2014 the pulse pairs its rings` +
+      (drift ? `, bent ${dirName(drift)}.` : '.');
+  } else {
+    line = `Stake at ${x + 1},${y + 1} rings ${r.exact} plot${r.exact === 1 ? '' : 's'}` +
+      (drift ? `, wind-bent ${dirName(drift)}.` : ' from the vent.');
+  }
+  if (res.buried) {
+    banner(`Ash swallows the stake at ${res.buried.x + 1},${res.buried.y + 1} \u2014 its ring is gone.`);
+    line += ` The oldest ring is buried.`;
+    tone(120, 0.4, 'triangle', 0.12, -50);
+  }
+  readout(line);
   updateHUD();
   return res;
 }
@@ -668,9 +774,13 @@ function frame() {
     const pos = ashGeo.attributes.position.array;
     for (let i = 0; i < ASH_N; i++) {
       pos[i * 3 + 1] -= dt * (0.55 + (i % 7) * 0.07);
-      pos[i * 3] += dt * 0.35;
+      pos[i * 3] += dt * (0.35 + windVec[0] * 1.1);
+      pos[i * 3 + 2] += dt * windVec[1] * 1.1;
       if (pos[i * 3 + 1] < 0) { pos[i * 3 + 1] = 17; pos[i * 3] = (rnd() - .5) * 44; }
       if (pos[i * 3] > 23) pos[i * 3] = -23;
+      if (pos[i * 3] < -23) pos[i * 3] = 23;
+      if (pos[i * 3 + 2] > 18) pos[i * 3 + 2] = -18;
+      if (pos[i * 3 + 2] < -18) pos[i * 3 + 2] = 18;
     }
     ashGeo.attributes.position.needsUpdate = true;
     // crater smoke
@@ -691,6 +801,11 @@ function frame() {
     } else if (cursorMesh) cursorMesh.visible = false;
     if (drillRig && drillRig.visible && game && !game.won) {
       drillRig.rotation.y += dt * 2.4;
+    }
+    // burial warning: the oldest live gem pulses
+    for (const v of stakeViews) {
+      if (v.warn) v.gem.scale.setScalar(1 + Math.sin(elapsed * 6) * 0.35);
+      else v.gem.scale.setScalar(1);
     }
     // stake drop animations
     for (let i = anims.length - 1; i >= 0; i--) {
@@ -741,7 +856,9 @@ window.__ashfall = {
   state: () => ({
     version: P.VERSION, screen, mode, paused,
     level: game.level.n, par: game.level.par, budget: game.level.budget,
-    stakes: game.stakes.map((s) => ({ x: s.x, y: s.y, reading: s.reading })),
+    rules: game.rules,
+    stakes: game.stakes.map((s) => ({ x: s.x, y: s.y, reading: s.reading, buried: s.buried })),
+    liveStakes: P.liveStakes(game).length,
     stakesUsed: P.stakesUsed(game), drillsLeft: game.drillsLeft,
     won: game.won, lost: game.lost, cursor: { ...cursor },
     candidates: P.candidates(game).length,

@@ -28,22 +28,22 @@ nor drill; every refusal is named and free. Arrow keys move the
 survey marker, **Space** plants, **Enter** drills, **R** surveys
 again free, **P** pauses, **M** mutes.
 
-## The fields (v0.3.0)
+## The fields (v0.4.0)
 
-| Field | Name | Ground | Par |
-| --- | --- | --- | --- |
-| I | First Tremor | The Ash Flats | 2 |
-| II | The Cracked Shelf | The Basalt Shelf | 2 |
-| III | Under the Cone | The Cone Foot | 2 |
-| IV | The Decoy Corners | The Glassy Apron | 2 |
-| V | The Crack Maze | The Riven Terrace | 2 |
-| VI | The Long Dusk | The Summit Apron | 2 |
-| VII | The Ember Stair | The Cinder Stair | 2 |
-| VIII | The Quiet Shelf | The Pale Shelf | 2 |
-| IX | The Split Caldera | The Caldera Rim | 2 |
-| X | The Listening Hollow | The Hollow | 2 |
-| XI | The Ashen Labyrinth | The Labyrinth Flats | 2 |
-| XII | The Observatory's Eye | The Summit Eye | 2 |
+| Field | Name | Ground | Par | Rules |
+| --- | --- | --- | --- | --- |
+| I | First Tremor | The Ash Flats | 2  — |
+| II | The Cracked Shelf | The Basalt Shelf | 2  — |
+| III | Under the Cone | The Cone Foot | 2  — |
+| IV | The Decoy Corners | The Glassy Apron | 2  — |
+| V | The Crack Maze | The Riven Terrace | 2  — |
+| VI | The Long Dusk | The Summit Apron | 2  — |
+| VII | The Ember Stair | The Cinder Stair | 2 | ash drift |
+| VIII | The Quiet Shelf | The Pale Shelf | 2 | burial |
+| IX | The Split Caldera | The Caldera Rim | 3 | pressure pulse |
+| X | The Listening Hollow | The Hollow | 2 | drift + burial |
+| XI | The Ashen Labyrinth | The Labyrinth Flats | 2 | drift + pulse |
+| XII | The Observatory's Eye | The Summit Eye | 2 | drift + burial + pulse |
 
 From Field IV the corners themselves are cracked glass — the easy
 corner pair is gone, crack walls split the grounds, and the apron
@@ -58,13 +58,27 @@ of the summit. All twelve journal cards fit the menu at once.
 No-input, spam-one-plot and seeded random bots all fail every
 field; only reading the rings clears them.
 
-## Sealed rules
+## The depth rules (v0.4.0)
 
-Three deeper rules are defined and ablation-tested in the sim,
-sealed behind "?" chips until the later fields unseal them:
-**ash drift** (wind bends every reading downwind), **burial**
-(ash swallows old stakes and their rings), and the **pressure
-pulse** (readings widen to a band, never exact).
+From Field VII the listening itself changes, one rule at a time,
+then combined. **Ash drift** (VII): the wind bends every reading
+one plot downwind — rings agree downwind of the vent, so the drill
+steps back upwind; the falling ash itself blows with the wind.
+**Burial** (VIII): only three rings listen at once; a fourth stake
+buries the oldest, its ring and number gone under a growing ash
+mound, so planting order is a decision. The **pressure pulse**
+(IX): the mountain breathes in pairs and every reading widens to
+two rings — the vent lies on one of them, never told which, and
+neither end of the pair is secretly exact. X binds drift with
+burial, XI drift with pulse, and XII all three under a four-stake
+satchel.
+
+Each rule binds: ablation tests turn every rule off on its fields
+and require par, the deduced candidate set, or the live-ring
+count to change. A bot that ignores the rules — exact readings,
+no wind correction, band low taken as exact, buried rings
+remembered — fails every drift/pulse field; only burial, which
+binds exploration rather than a par pair, lets it through.
 
 ## Development
 

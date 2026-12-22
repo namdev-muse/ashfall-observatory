@@ -1,7 +1,7 @@
 {
   "name": "ashfall-observatory",
-  "version": "0.3.0",
-  "description": "The Ashfall Observatory — a 3D volcano triangulation puzzle. Plant listening stakes, read their rings, deduce the hidden vent, then drill.",
+  "version": "0.4.0",
+  "description": "The Ashfall Observatory \u2014 a 3D volcano triangulation puzzle. Plant listening stakes, read their rings, deduce the hidden vent, then drill.",
   "type": "module",
   "private": true,
   "license": "MIT",
