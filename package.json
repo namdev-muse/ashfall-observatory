@@ -1,0 +1,20 @@
+{
+  "name": "ashfall-observatory",
+  "version": "0.1.0",
+  "description": "The Ashfall Observatory — a 3D volcano triangulation puzzle. Plant listening stakes, read their rings, deduce the hidden vent, then drill.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "serve": "python3 -m http.server 8982",
+    "smoke": "node tests/smoke.js",
+    "bot": "node tests/bot.js",
+    "render-check": "node tests/render-check.js",
+    "screenshots": "node tests/screenshots.js",
+    "tail-check": "node tests/tail-check.js",
+    "test": "node tests/smoke.js && node tests/bot.js && node tests/tail-check.js"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.49.0"
+  }
+}

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Ashfall Observatory</title>
+<meta name="description" content="A 3D volcano triangulation puzzle. Plant listening stakes, read their rings, deduce the hidden vent, then drill.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css?v=0.1.0">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div id="hud" class="hidden">
+  <section id="journal" aria-label="Field journal">
+    <div class="journal-head">
+      <h1 id="field-name">First Tremor</h1>
+      <div id="stake-pips" aria-label="Stakes remaining"></div>
+    </div>
+    <p id="field-sub">The Ash Flats · Field I · par 2</p>
+    <p id="hint"></p>
+    <div id="rule-chips">
+      <span class="chip sealed" title="Sealed until the deeper fields">? Ash drift</span>
+      <span class="chip sealed" title="Sealed until the deeper fields">? Burial</span>
+      <span class="chip sealed" title="Sealed until the deeper fields">? Pressure pulse</span>
+    </div>
+    <p id="readout">No stakes planted. The mountain is quiet.</p>
+  </section>
+
+  <div id="banner" class="hidden" role="status"></div>
+
+  <nav id="controls" aria-label="Field controls">
+    <button id="mode-btn" class="brass-btn">
+      <span id="mode-label">Plant stakes</span><kbd>D</kbd>
+    </button>
+    <button id="drill-btn" class="brass-btn drill">
+      <span>Drill the vent</span><kbd>Enter</kbd>
+    </button>
+    <button id="restart-btn" class="round-btn" title="Survey again (R)" aria-label="Survey again">↺</button>
+    <button id="pause-btn" class="round-btn" title="Pause (P)" aria-label="Pause">❚❚</button>
+    <button id="mute-btn" class="round-btn" title="Mute (M)" aria-label="Mute">♪</button>
+    <button id="menu-btn" class="round-btn" title="Field journal (Esc)" aria-label="Menu">☰</button>
+  </nav>
+</div>
+
+<div id="menu" class="overlay">
+  <section class="tablet">
+    <div class="tablet-rule"><span class="diamond"></span></div>
+    <h1 class="title">The Ashfall<br>Observatory</h1>
+    <p class="tagline">Plant listening stakes in the ash. Read their rings.<br>
+    Deduce where the mountain breathes — then drill.</p>
+    <button id="play-btn" class="brass-btn big"><span>Enter the ash fields</span></button>
+    <div id="field-cards"></div>
+    <div id="menu-chips">
+      <span class="chip sealed">? Ash drift · deeper fields</span>
+      <span class="chip sealed">? Burial · deeper fields</span>
+      <span class="chip sealed">? Pressure pulse · deeper fields</span>
+    </div>
+    <div class="tablet-foot">
+      <button id="how-btn" class="ghost-btn">How to listen</button>
+      <button id="settings-btn" class="ghost-btn">Settings</button>
+    </div>
+  </section>
+</div>
+
+<div id="how" class="overlay hidden">
+  <section class="tablet small">
+    <h2>How to listen</h2>
+    <p>Click a plot to plant a <strong>listening stake</strong>. Its brass ring
+    counts plots to the hidden vent, and the number on its dish is exact.
+    Where rings agree, suspects remain; where they cross, truth narrows.</p>
+    <p>When you are sure, press <strong>D</strong> (or right-click a plot) to
+    arm the drill, then click the vent. Drill bits are few; a cold hole
+    costs one and tells you how far it missed. Stakes are few too —
+    rank is graded against par.</p>
+    <p>Arrow keys move the survey marker, <strong>Space</strong> plants,
+    <strong>Enter</strong> drills, <strong>R</strong> surveys again free,
+    <strong>P</strong> pauses, <strong>M</strong> mutes. Lava cracks take
+    neither stake nor drill, and every refusal is named and free.</p>
+    <button class="brass-btn close-btn" data-close="how"><span>Back to the ash</span></button>
+  </section>
+</div>
+
+<div id="settings" class="overlay hidden">
+  <section class="tablet small">
+    <h2>Settings</h2>
+    <label class="setting">Sound <input type="checkbox" id="set-sound" checked></label>
+    <label class="setting">Screen shake <input type="checkbox" id="set-shake" checked></label>
+    <label class="setting">Reduce flashing <input type="checkbox" id="set-flash"></label>
+    <button class="brass-btn close-btn" data-close="settings"><span>Back to the ash</span></button>
+  </section>
+</div>
+
+<div id="pause" class="overlay hidden">
+  <section class="tablet small">
+    <h2>The ash settles</h2>
+    <p>Paused. The mountain waits, breathing slow.</p>
+    <button id="resume-btn" class="brass-btn"><span>Resume listening</span></button>
+    <button id="pause-menu-btn" class="ghost-btn">Field journal</button>
+  </section>
+</div>
+
+<div id="win" class="overlay hidden">
+  <section class="tablet small">
+    <div id="win-stamp">S</div>
+    <h2 id="win-title">The vent breathes</h2>
+    <p id="win-line"></p>
+    <button id="next-btn" class="brass-btn"><span>Next field</span></button>
+    <button id="win-menu-btn" class="ghost-btn">Field journal</button>
+  </section>
+</div>
+
+<div id="lost" class="overlay hidden">
+  <section class="tablet small">
+    <h2>Cold basalt</h2>
+    <p id="lost-line">The last drill bit snapped in cold rock. The vent keeps its secret — this time.</p>
+    <button id="retry-btn" class="brass-btn"><span>Survey again</span></button>
+    <button id="lost-menu-btn" class="ghost-btn">Field journal</button>
+  </section>
+</div>
+
+<script type="module" src="game.js?v=0.1.0"></script>
+</body>
+</html>
