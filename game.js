@@ -1,6 +1,6 @@
-// The Ashfall Observatory v0.1.0 — a volcano at dusk, ash on the wind.
+// The Ashfall Observatory v0.2.0 — a volcano at dusk, ash on the wind.
 import * as THREE from 'three';
-import * as P from './physics.js?v=0.1.0';
+import * as P from './physics.js?v=0.2.0';
 
 const $ = (id) => document.getElementById(id);
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
@@ -392,6 +392,10 @@ function buildField(level) {
   ventMesh.visible = false;
   fieldGroup.add(ventMesh);
 
+  // frame the ground: closer on the small teaching fields (board was
+  // ~35% of frame at M1), pulled back so the 9-wide apron fits
+  const fit = Math.max(level.w / 7, level.h / 5) * 0.82;
+  camBase.set(0, 10.8 * fit, 14.8 * fit);
   sky.material.uniforms.top.value.set(level.sky[0]);
   sky.material.uniforms.horizon.value.set(level.sky[1]);
   scene.fog.color.set(level.fog);
@@ -530,8 +534,8 @@ function drillAt(x, y) {
     sfx.miss();
     banner(res.lost
       ? 'Cold basalt — the last bit snaps.'
-      : `Cold basalt, ${res.near} plots from the vent. ${game.drillsLeft} bit${game.drillsLeft === 1 ? '' : 's'} left.`);
-    readout(`The hole at ${x + 1},${y + 1} is cold — ${res.near} plots out.`);
+      : `Cold basalt, ${res.near} plot${res.near === 1 ? '' : 's'} from the vent. ${game.drillsLeft} bit${game.drillsLeft === 1 ? '' : 's'} left.`);
+    readout(`The hole at ${x + 1},${y + 1} is cold — ${res.near} plot${res.near === 1 ? '' : 's'} out.`);
     if (res.lost) setTimeout(() => show('lost'), 900);
   }
   return res;
@@ -633,7 +637,7 @@ function syncSettings() {
   $('set-sound').checked = settings.sound;
   $('set-shake').checked = settings.shake;
   $('set-flash').checked = settings.flash;
-  $('mute-btn').textContent = settings.sound ? '♪' : '∅';
+  $('mute-btn').textContent = settings.sound ? 'Snd' : 'Off';
 }
 $('set-sound').addEventListener('change', (e) => { settings.sound = e.target.checked; syncSettings(); persist(); });
 $('set-shake').addEventListener('change', (e) => { settings.shake = e.target.checked; persist(); });

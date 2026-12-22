@@ -1,7 +1,7 @@
-// The Ashfall Observatory v0.1.0 — pure deterministic sim.
+// The Ashfall Observatory v0.2.0 — pure deterministic sim.
 // No DOM, no randomness: stake readings, drill verdicts, ranks and
 // the sealed depth rules live here; the browser only animates them.
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 
 // A field is a grid of basalt plots. One plot hides the magma vent.
 // The keeper plants listening stakes; each stake reports the exact
@@ -26,6 +26,24 @@ export const LEVELS = [
     vent: [6, 3], blocked: [[2, 0], [3, 1], [4, 1], [4, 3], [1, 4]], drills: 2,
     hint: 'A wide field lies with two rings. A third stake, placed to split the suspects, tells truth.',
     sky: [0x171226, 0xa85a5e], fog: 0x7a5a5e, sun: 0xff8a5e,
+  },
+  {
+    n: 4, name: 'The Decoy Corners', field: 'The Glassy Apron', w: 8, h: 6,
+    vent: [6, 1], blocked: [[0, 0], [7, 0], [0, 5], [7, 5], [3, 0], [3, 1], [3, 2], [3, 3], [5, 4], [1, 4]], drills: 2,
+    hint: 'The corners are cracked glass and take no stake. Ring from the edges they guard.',
+    sky: [0x241631, 0xd98a5a], fog: 0x8f6258, sun: 0xffa06a,
+  },
+  {
+    n: 5, name: 'The Crack Maze', field: 'The Riven Terrace', w: 8, h: 6,
+    vent: [2, 4], blocked: [[0, 0], [7, 0], [0, 5], [7, 5], [4, 0], [4, 1], [4, 2], [2, 2], [3, 2], [6, 3], [1, 1]], drills: 2,
+    hint: 'Cracks wall the terrace in two. A stake on each side hears more than two together.',
+    sky: [0x1a1c38, 0xb4656b], fog: 0x74606e, sun: 0xff8f6e,
+  },
+  {
+    n: 6, name: 'The Long Dusk', field: 'The Summit Apron', w: 9, h: 6,
+    vent: [7, 4], blocked: [[0, 0], [8, 0], [0, 5], [8, 5], [2, 1], [3, 1], [4, 1], [4, 2], [4, 3], [6, 0], [1, 4], [7, 2]], drills: 2,
+    hint: 'Nine plots wide and the light failing. Spread stakes far apart; close rings agree too easily.',
+    sky: [0x12142c, 0x9e5560], fog: 0x665468, sun: 0xff7f5e,
   },
 ];
 

@@ -28,13 +28,21 @@ nor drill; every refusal is named and free. Arrow keys move the
 survey marker, **Space** plants, **Enter** drills, **R** surveys
 again free, **P** pauses, **M** mutes.
 
-## The fields (v0.1.0)
+## The fields (v0.2.0)
 
 | Field | Name | Ground | Par |
 | --- | --- | --- | --- |
 | I | First Tremor | The Ash Flats | 2 |
 | II | The Cracked Shelf | The Basalt Shelf | 2 |
 | III | Under the Cone | The Cone Foot | 2 |
+| IV | The Decoy Corners | The Glassy Apron | 2 |
+| V | The Crack Maze | The Riven Terrace | 2 |
+| VI | The Long Dusk | The Summit Apron | 2 |
+
+From Field IV the corners themselves are cracked glass — the easy
+corner pair is gone, crack walls split the grounds, and the apron
+widens to nine plots under a failing dusk. Each ground is relit:
+ember rose, violet twilight, then deep indigo.
 
 No-input, spam-one-plot and seeded random bots all fail every
 field; only reading the rings clears them.

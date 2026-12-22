@@ -1,4 +1,4 @@
-/* The Ashfall Observatory v0.1.0 — field-journal UI: charcoal,
+/* The Ashfall Observatory v0.2.0 — field-journal UI: charcoal,
    ash parchment, brass fittings, ember accents. Custom-authored. */
 :root {
   --ink: #2a1c14;
@@ -106,7 +106,7 @@ body { font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif; color:
   background: linear-gradient(165deg, #f4e8cd, #e2cfa6 70%, #d9c294);
   border: 3px solid var(--brass); border-radius: 10px 26px 10px 26px;
   box-shadow: 0 30px 70px rgba(0,0,0,.65), inset 0 0 0 6px rgba(169,124,47,.16);
-  padding: 30px 44px 26px;
+  padding: 20px 40px 18px;
   animation: tablet-in .45s cubic-bezier(.2,1.4,.4,1);
 }
 .tablet.small { width: min(560px, 96vw); }
@@ -118,19 +118,19 @@ body { font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif; color:
 .tablet-rule::before, .tablet-rule::after { content: ''; flex: 1; height: 2px; background: linear-gradient(90deg, transparent, var(--brass), transparent); }
 .diamond { width: 13px; height: 13px; background: var(--ember); transform: rotate(45deg); border: 2px solid #7a3418; }
 .title {
-  font-size: clamp(42px, 7vw, 72px); line-height: 1.02; font-variant: small-caps;
+  font-size: clamp(38px, 6vw, 58px); line-height: 1.02; font-variant: small-caps;
   letter-spacing: .03em; color: #33200f;
   text-shadow: 0 2px 0 rgba(255,255,255,.55), 0 6px 18px rgba(90,50,20,.35);
 }
-.tagline { font-style: italic; font-size: 19px; color: #5a3d24; margin: 14px 0 22px; line-height: 1.45; }
-#field-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 26px 0 6px; }
+.tagline { font-style: italic; font-size: 19px; color: #5a3d24; margin: 10px 0 16px; line-height: 1.45; }
+#field-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0 4px; }
 .field-card {
   font-family: inherit; cursor: pointer; text-align: center;
   background:
     repeating-linear-gradient(45deg, rgba(93,107,82,.14) 0 12px, transparent 12px 24px),
     linear-gradient(160deg, #fbf2da, #ecd9ae);
   border: 2px solid var(--brass); border-radius: 8px 18px 8px 18px;
-  padding: 16px 10px 13px; color: var(--ink);
+  padding: 10px 10px 8px; color: var(--ink);
   box-shadow: 0 5px 0 rgba(110,79,28,.55), 0 12px 22px rgba(60,35,10,.28);
   transition: transform .14s ease, filter .14s ease;
   animation: card-in .5s cubic-bezier(.2,1.4,.4,1) backwards;
@@ -141,9 +141,9 @@ body { font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif; color:
 .field-card .fc-num { font-size: 13px; letter-spacing: .28em; color: #8a5f22; }
 .field-card .fc-name { font-size: 21px; font-variant: small-caps; margin: 5px 0 3px; line-height: 1.1; }
 .field-card .fc-sub { font-style: italic; font-size: 14px; color: #6b4f33; }
-.field-card .fc-rank { margin-top: 7px; font-size: 15px; color: var(--ember); letter-spacing: .12em; min-height: 19px; }
+.field-card .fc-rank { margin-top: 3px; font-size: 15px; color: var(--ember); letter-spacing: .12em; min-height: 17px; }
 #menu-chips { justify-content: center; }
-.tablet-foot { display: flex; gap: 14px; justify-content: center; margin-top: 16px; }
+.tablet-foot { display: flex; gap: 14px; justify-content: center; margin-top: 10px; }
 .setting {
   display: flex; justify-content: space-between; align-items: center;
   font-size: 18px; padding: 12px 6px; border-bottom: 1px dashed rgba(138,95,34,.5);
