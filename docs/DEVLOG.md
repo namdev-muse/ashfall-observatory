@@ -1,5 +1,25 @@
 # Devlog — The Ashfall Observatory
 
+## v0.3.0 — M3: the full journal (2026-12-23)
+
+Fields VII–XII complete the twelve. The pacing is a sawtooth:
+VII The Ember Stair cracks the rim itself, so the easy edge pair
+is refused; VIII The Quiet Shelf is a rest beat at first light
+(six stakes, three bits); IX The Split Caldera walls a ten-wide
+rim in two; X The Listening Hollow rests again under a sage
+dusk; XI The Ashen Labyrinth braids crack walls across 10×7;
+XII The Observatory's Eye closes the journal at 10×7 with a
+four-stake satchel. Solver pars stay 2 (exact rings always admit
+a proving pair — escalation is scarcer identifying pairs, wider
+walled grounds and a tighter satchel, not a bigger par); seeded
+random bots clear VII–XII at 4.80/6.22/4.03/5.97/3.67/3.72%.
+
+Each ground now relights sky and ash together — twelve distinct
+dusks, from ember copper to the summit's deep indigo. Ring beads
+sit twice as dense so long diamonds read as one ring. The journal
+menu carries all twelve field cards without scrolling, desktop
+and portrait alike.
+
 ## v0.2.0 — M2: decoy corners (2026-12-23)
 
 Fields IV–VI join the journal. The grounds widen (8×6, 8×6, 9×6)
