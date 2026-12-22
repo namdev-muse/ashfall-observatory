@@ -1,4 +1,4 @@
-// The Ashfall Observatory v0.1.0 — solver + bot gates.
+// The Ashfall Observatory v0.2.0 — solver + bot gates.
 import * as P from '../physics.js';
 
 let passed = 0, failed = 0;
@@ -61,9 +61,14 @@ for (const level of P.LEVELS) {
   // spam-one-plot bot: same stake, same drill
   {
     const g = P.createGame(level.n);
-    for (let i = 0; i < 12; i++) P.plantStake(g, 0, 0);
+    // spam the first open plot (corners are cracked from field IV on)
+    let sx = 0, sy = 0;
+    outer: for (let y = 0; y < level.h; y++) for (let x = 0; x < level.w; x++) {
+      if (!P.isBlocked(level, x, y) && !(x === level.vent[0] && y === level.vent[1])) { sx = x; sy = y; break outer; }
+    }
+    for (let i = 0; i < 12; i++) P.plantStake(g, sx, sy);
     let won = false;
-    for (let i = 0; i < 4 && !g.lost && !g.won; i++) won = P.drill(g, 0, 0).hit || won;
+    for (let i = 0; i < 4 && !g.lost && !g.won; i++) won = P.drill(g, sx, sy).hit || won;
     check(`field ${level.n} spam bot fails`, !won && P.stakesUsed(g) === 1);
   }
   // seeded random bot: random stakes, random drills

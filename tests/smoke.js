@@ -1,4 +1,4 @@
-// The Ashfall Observatory v0.1.0 — sim smoke tests.
+// The Ashfall Observatory v0.2.0 — sim smoke tests.
 import * as P from '../physics.js';
 
 let passed = 0, failed = 0;
@@ -7,8 +7,8 @@ function check(name, cond, extra) {
   else { failed++; console.error('  FAIL ' + name + (extra !== undefined ? ' — ' + extra : '')); }
 }
 
-check('version is 0.1.0', P.VERSION === '0.1.0', P.VERSION);
-check('three fields', P.LEVELS.length === 3);
+check('version is 0.2.0', P.VERSION === '0.2.0', P.VERSION);
+check('six fields', P.LEVELS.length === 6);
 for (const level of P.LEVELS) {
   check(`field ${level.n} vent in field`, P.inField(level, ...level.vent));
   check(`field ${level.n} vent not blocked`, !P.isBlocked(level, ...level.vent));
@@ -107,6 +107,17 @@ for (const level of P.LEVELS) {
   P.plantStake(g, 0, 0);
   const after = P.candidates(g).length;
   check('one ring narrows suspects', after < before && after > 1, `${before} -> ${after}`);
+}
+
+// M2: decoy corners are cracked on fields IV-VI, grounds widen
+for (const level of P.LEVELS.slice(3)) {
+  for (const [cx, cy] of [[0,0],[level.w-1,0],[0,level.h-1],[level.w-1,level.h-1]]) {
+    check(`field ${level.n} corner (${cx},${cy}) cracked`, P.isBlocked(level, cx, cy));
+  }
+  check(`field ${level.n} wider ground`, level.w >= 8 && level.h === 6);
+  const g = P.createGame(level.n);
+  const r = P.plantStake(g, 0, 0);
+  check(`field ${level.n} corner stake refused free`, !r.ok && P.stakesUsed(g) === 0, r.message);
 }
 
 console.log(`smoke: ${passed} passed, ${failed} failed`);
