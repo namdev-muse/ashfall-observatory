@@ -16,7 +16,7 @@ One verb: **listen**. Click a plot to plant a listening stake; its
 brass ring counts plots to the hidden magma vent, and the number
 on its dish is exact. Where rings agree, suspects remain — the
 suspects are never marked for you. When the rings have told you
-enough, arm the drill (**D**, or right-click a plot) and drill
+enough, arm the drill (**2** or **D**, or right-click a plot) and drill
 the vent.
 
 Stakes and drill bits are both few. Rank is graded against par —
@@ -24,11 +24,13 @@ the smallest stake set that can prove the vent, certified by a
 solver in the tests and never shown to players: **S** at par with
 one drill, **A** one stake over, **B** beyond. A cold hole costs
 a bit and names how far it missed. Lava cracks take neither stake
-nor drill; every refusal is named and free. Arrow keys move the
-survey marker, **Space** plants, **Enter** drills, **R** surveys
+nor drill; every refusal is named and free. Hovering a plot names its survey coordinates and lights its row
+and column. Arrow keys move the
+survey marker, **Space** plants, **Enter** drills, **1**/**2**
+switch stake/drill, **R** surveys
 again free, **P** pauses, **M** mutes.
 
-## The fields (v0.4.0)
+## The fields (v0.5.0)
 
 | Field | Name | Ground | Par | Rules |
 | --- | --- | --- | --- | --- |

@@ -6,7 +6,7 @@
 <title>The Ashfall Observatory</title>
 <meta name="description" content="A 3D volcano triangulation puzzle. Plant listening stakes, read their rings, deduce the hidden vent, then drill.">
 <link rel="icon" href="favicon.svg">
-<link rel="stylesheet" href="style.css?v=0.4.0">
+<link rel="stylesheet" href="style.css?v=0.5.0">
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
 </script>
@@ -27,13 +27,14 @@
   </section>
 
   <div id="banner" class="hidden" role="status"></div>
+  <div id="hover-tip" class="hidden" aria-hidden="true"></div>
 
   <nav id="controls" aria-label="Field controls">
     <button id="mode-btn" class="brass-btn">
-      <span id="mode-label">Plant stakes</span><kbd>D</kbd>
+      <span id="mode-label">Plant stakes</span><kbd>1</kbd>
     </button>
     <button id="drill-btn" class="brass-btn drill">
-      <span>Drill the vent</span><kbd>Enter</kbd>
+      <span>Drill the vent</span><kbd>2</kbd>
     </button>
     <button id="restart-btn" class="round-btn" title="Survey again (R)" aria-label="Survey again">R</button>
     <button id="pause-btn" class="round-btn" title="Pause (P)" aria-label="Pause">II</button>
@@ -126,6 +127,6 @@
   </section>
 </div>
 
-<script type="module" src="game.js?v=0.4.0"></script>
+<script type="module" src="game.js?v=0.5.0"></script>
 </body>
 </html>
