@@ -1,4 +1,4 @@
-// The Ashfall Observatory v0.2.0 — solver + bot gates.
+// The Ashfall Observatory v0.3.0 — solver + bot gates.
 import * as P from '../physics.js';
 
 let passed = 0, failed = 0;

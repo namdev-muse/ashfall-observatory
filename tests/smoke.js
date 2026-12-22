@@ -1,4 +1,4 @@
-// The Ashfall Observatory v0.2.0 — sim smoke tests.
+// The Ashfall Observatory v0.3.0 — sim smoke tests.
 import * as P from '../physics.js';
 
 let passed = 0, failed = 0;
@@ -7,8 +7,8 @@ function check(name, cond, extra) {
   else { failed++; console.error('  FAIL ' + name + (extra !== undefined ? ' — ' + extra : '')); }
 }
 
-check('version is 0.2.0', P.VERSION === '0.2.0', P.VERSION);
-check('six fields', P.LEVELS.length === 6);
+check('version is 0.3.0', P.VERSION === '0.3.0', P.VERSION);
+check('twelve fields', P.LEVELS.length === 12);
 for (const level of P.LEVELS) {
   check(`field ${level.n} vent in field`, P.inField(level, ...level.vent));
   check(`field ${level.n} vent not blocked`, !P.isBlocked(level, ...level.vent));
@@ -110,7 +110,7 @@ for (const level of P.LEVELS) {
 }
 
 // M2: decoy corners are cracked on fields IV-VI, grounds widen
-for (const level of P.LEVELS.slice(3)) {
+for (const level of P.LEVELS.slice(3, 6)) {
   for (const [cx, cy] of [[0,0],[level.w-1,0],[0,level.h-1],[level.w-1,level.h-1]]) {
     check(`field ${level.n} corner (${cx},${cy}) cracked`, P.isBlocked(level, cx, cy));
   }
@@ -118,6 +118,26 @@ for (const level of P.LEVELS.slice(3)) {
   const g = P.createGame(level.n);
   const r = P.plantStake(g, 0, 0);
   check(`field ${level.n} corner stake refused free`, !r.ok && P.stakesUsed(g) === 0, r.message);
+}
+
+// M3: fields VII-XII sawtooth — rest beats VIII/X, tight climax XII
+{
+  const budgets = P.LEVELS.slice(6).map((l) => l.budget);
+  check('sawtooth budgets VII-XII', JSON.stringify(budgets) === '[5,6,5,6,5,4]', budgets.join(','));
+  for (const n of [8, 10]) {
+    const l = P.levelByN(n);
+    check(`rest field ${n} spare stakes+bits`, l.budget === 6 && l.drills === 3);
+  }
+  check('climax field 12 four stakes', P.levelByN(12).budget === 4);
+  for (const level of P.LEVELS.slice(6)) {
+    for (const [cx, cy] of [[0,0],[level.w-1,0],[0,level.h-1],[level.w-1,level.h-1]]) {
+      check(`field ${level.n} corner (${cx},${cy}) cracked`, P.isBlocked(level, cx, cy));
+    }
+  }
+  const skies = new Set(P.LEVELS.map((l) => l.sky.join(',')));
+  check('twelve distinct ground relights', skies.size === 12, skies.size);
+  const grounds = new Set(P.LEVELS.map((l) => l.ground));
+  check('twelve distinct ash tints', grounds.size === 12, grounds.size);
 }
 
 console.log(`smoke: ${passed} passed, ${failed} failed`);

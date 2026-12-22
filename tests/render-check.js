@@ -1,4 +1,4 @@
-// The Ashfall Observatory v0.2.0 — headless render check.
+// The Ashfall Observatory v0.3.0 — headless render check.
 import path from 'node:path';
 import { launchGame, makeChecker, GAME_DIR } from './browser-harness.js';
 
@@ -11,10 +11,16 @@ const state = () => page.evaluate(() => window.__ashfall.state());
 try {
   await game.goto('?unlock=1');
   let s = await state();
-  check('hook reports version 0.2.0', s.version === '0.2.0', s.version);
+  check('hook reports version 0.3.0', s.version === '0.3.0', s.version);
   check('menu first', s.screen === 'menu', s.screen);
   check('menu title visible', await page.locator('.title').isVisible());
-  check('six field cards', await page.locator('.field-card').count() === 6);
+  check('twelve field cards', await page.locator('.field-card').count() === 12);
+  const menuScroll = await page.evaluate(() => {
+    const t = document.querySelector('.tablet');
+    return { scroll: t.scrollHeight, client: t.clientHeight };
+  });
+  check('twelve cards fit menu without scrolling', menuScroll.scroll <= menuScroll.client + 1,
+    JSON.stringify(menuScroll));
   await page.waitForTimeout(600);
   await game.shot(path.join(SHOTS, 'menu-1280x720.png'));
 
@@ -77,8 +83,8 @@ try {
   await page.locator('#resume-btn').click();
   await page.waitForTimeout(300);
 
-  // field 6 via deep link, solution line (widest M2 ground)
-  await game.goto('?level=6&unlock=1');
+  // field 12 via deep link, solution line (climax ground)
+  await game.goto('?level=12&unlock=1');
   await page.waitForTimeout(500);
   const sol3 = await page.evaluate(() => window.__ashfall.solution());
   for (const st of sol3.stakes) {
@@ -86,8 +92,9 @@ try {
     await page.waitForTimeout(450);
   }
   s = await state();
-  check('field 6 rings leave one candidate', s.candidates === 1, s.candidates);
-  await game.shot(path.join(SHOTS, 'field6-rings-1280x720.png'));
+  check('field 12 rings leave one candidate', s.candidates === 1, s.candidates);
+  check('field 12 satchel is four', s.budget === 4, s.budget);
+  await game.shot(path.join(SHOTS, 'field12-rings-1280x720.png'));
 
   // size sweep: plaque/controls/menu not clipped
   for (const [w, h, tag] of [[2560, 1080, '2560x1080'], [1080, 2340, '1080x2340']]) {
@@ -103,7 +110,7 @@ try {
     });
     check(`journal not clipped at ${tag}`, clip.journal);
     check(`controls not clipped at ${tag}`, clip.controls);
-    await game.shot(path.join(SHOTS, `field6-${tag}.png`));
+    await game.shot(path.join(SHOTS, `field12-${tag}.png`));
     await page.evaluate(() => document.querySelector('#menu-btn').click());
     await page.waitForTimeout(500);
     const menuClip = await page.evaluate(() => {
@@ -111,8 +118,13 @@ try {
       return r.left >= -1 && r.right <= innerWidth + 1;
     });
     check(`menu panel not clipped at ${tag}`, menuClip);
+    const noScroll = await page.evaluate(() => {
+      const t = document.querySelector('.tablet');
+      return t.scrollHeight <= t.clientHeight + 1;
+    });
+    check(`menu needs no scroll at ${tag}`, noScroll);
     await game.shot(path.join(SHOTS, `menu-${tag}.png`));
-    await page.evaluate(() => window.__ashfall.start(6));
+    await page.evaluate(() => window.__ashfall.start(12));
     await page.waitForTimeout(400);
   }
 
