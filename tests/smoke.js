@@ -1,4 +1,4 @@
-// The Ashfall Observatory v0.4.0 — sim smoke tests.
+// The Ashfall Observatory v0.5.0 — sim smoke tests.
 import * as P from '../physics.js';
 
 let passed = 0, failed = 0;
@@ -7,7 +7,7 @@ function check(name, cond, extra) {
   else { failed++; console.error('  FAIL ' + name + (extra !== undefined ? ' — ' + extra : '')); }
 }
 
-check('version is 0.4.0', P.VERSION === '0.4.0', P.VERSION);
+check('version is 0.5.0', P.VERSION === '0.5.0', P.VERSION);
 check('twelve fields', P.LEVELS.length === 12);
 for (const level of P.LEVELS) {
   check(`field ${level.n} vent in field`, P.inField(level, ...level.vent));
