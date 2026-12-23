@@ -30,7 +30,7 @@ survey marker, **Space** plants, **Enter** drills, **1**/**2**
 switch stake/drill, **R** surveys
 again free, **P** pauses, **M** mutes.
 
-## The fields (v0.5.0)
+## The fields (v1.0.0)
 
 | Field | Name | Ground | Par | Rules |
 | --- | --- | --- | --- | --- |

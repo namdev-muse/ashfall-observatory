@@ -1,6 +1,6 @@
-// The Ashfall Observatory v0.5.0 — a volcano at dusk, ash on the wind.
+// The Ashfall Observatory v1.0.0 — a volcano at dusk, ash on the wind.
 import * as THREE from 'three';
-import * as P from './physics.js?v=0.5.0';
+import * as P from './physics.js?v=1.0.0';
 
 const $ = (id) => document.getElementById(id);
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];

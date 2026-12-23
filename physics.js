@@ -1,7 +1,7 @@
-// The Ashfall Observatory v0.5.0 — pure deterministic sim.
+// The Ashfall Observatory v1.0.0 — pure deterministic sim.
 // No DOM, no randomness: stake readings, drill verdicts, ranks and
 // the depth rules live here; the browser only animates them.
-export const VERSION = '0.5.0';
+export const VERSION = '1.0.0';
 
 // A field is a grid of basalt plots. One plot hides the magma vent.
 // The keeper plants listening stakes; each stake reports the exact
