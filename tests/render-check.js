@@ -1,4 +1,4 @@
-// The Ashfall Observatory v0.5.0 — headless render check.
+// The Ashfall Observatory v1.0.0 — headless render check.
 import path from 'node:path';
 import { launchGame, makeChecker, GAME_DIR } from './browser-harness.js';
 
@@ -11,7 +11,7 @@ const state = () => page.evaluate(() => window.__ashfall.state());
 try {
   await game.goto('?unlock=1');
   let s = await state();
-  check('hook reports version 0.4.0', s.version === '0.5.0', s.version);
+  check('hook reports version 1.0.0', s.version === '1.0.0', s.version);
   check('menu first', s.screen === 'menu', s.screen);
   check('menu title visible', await page.locator('.title').isVisible());
   check('twelve field cards', await page.locator('.field-card').count() === 12);
