@@ -1,5 +1,16 @@
 # Devlog — The Ashfall Observatory
 
+## v1.0.0 — M6: release (2026-12-23)
+
+The journal closes at twelve fields. Release-only bump from the
+playtested v0.5.0 build — no gameplay, feel or UI changes. The
+PEAK gate: visual scorecard average 2.5 with no category below 2
+(art direction, hero, rewards, lighting and UI at 3), every
+milestone playtested live for FUN, and a final live playthrough
+of The Observatory's Eye on the pushed build before the tag.
+Drift, burial and the pressure pulse all bind; no-input, spam
+and seeded random bots clear no field above ~7%.
+
 ## v0.5.0 — M5: the PEAK pass (2026-12-23)
 
 The board takes the frame now: camera pulled in until the survey
